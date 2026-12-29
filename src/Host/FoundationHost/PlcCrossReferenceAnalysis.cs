@@ -47,7 +47,7 @@ internal static class PlcCrossReferenceAnalysis
     internal static void RequireOwnSkip(string operation, JsonObject arguments)
     {
         if (arguments.ContainsKey(SkipArgument) && !IsAnalysisExport(operation, arguments))
-            throw new ArgumentException("skipUnavailable is reserved for the AnalyzePlcCrossReferences export.", SkipArgument);
+            throw new ArgumentException("skipUnavailable is reserved for the AnalyzePlcCrossReferences export.", nameof(arguments));
     }
 
     // The exact argument object identifies the request; the worker client checks it before it resolves a software alias.

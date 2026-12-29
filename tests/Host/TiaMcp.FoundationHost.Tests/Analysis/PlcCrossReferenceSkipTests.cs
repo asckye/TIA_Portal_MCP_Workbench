@@ -324,7 +324,8 @@ public sealed class PlcCrossReferenceSkipTests
             var forged = fixture.Export(Software);
             forged["skipUnavailable"] = true;
             var refusal = await Assert.ThrowsAsync<ArgumentException>(() => fixture.Worker.Call(operation, forged, CancellationToken.None));
-            Assert.Equal("skipUnavailable", refusal.ParamName);
+            Assert.Equal("arguments", refusal.ParamName);
+            Assert.Contains("skipUnavailable is reserved", refusal.Message);
         }
         foreach (string name in new[] { "ExportPlcBlocks", "ExportPlcTypes", "ExportPlcTagTables", "AnalyzePlcCrossReferences" })
         {
