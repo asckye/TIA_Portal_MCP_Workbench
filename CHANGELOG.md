@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [4.6.14] - 2026-12-29
+
+[版本说明](docs/releases/v4.6.14.md) · [Release notes](docs/releases/v4.6.14.md#english).
+
+### Fixed
+
+- `AnalyzePlcCrossReferences` skips blocks that cannot be exported and analyses the others. Before, it stopped at the first such block without a reason, and did not start at all when one block was inconsistent. `exports[].Evidence.reason` says why each block was not analysed, and `scope` states how many were analysed and skipped. A result with skipped blocks stays marked as incomplete: finding no references does not prove there are none. The analysis still stops when the connection or project is lost, the operation is interrupted, the PLC cannot be confirmed offline, or the output folder is not writable. Batch exports that a user starts still stop at the first failure ([#48](https://github.com/asckye/automation-engineering-workbench/issues/48), reported by SunnyLi-2000).
+- `AnalyzePlcCrossReferences` 会跳过导不出的块，继续分析其余的块。此前遇到第一个这样的块就停止，也不说明原因；有一个块不一致时则完全不分析。`exports[].Evidence.reason` 给出每个未分析块的原因，`scope` 写明分析和跳过的数量。有块被跳过时，结果仍标为不完整，“没有找到引用”不代表没有引用。连接或工程失效、操作中断、无法确认 PLC 离线、输出目录不可写时仍会停止。用户自己发起的批量导出不变，仍在第一个失败处停止（[#48](https://github.com/asckye/automation-engineering-workbench/issues/48)，SunnyLi-2000 报告）。
+
 ## [4.6.13] - 2026-12-28
 
 [版本说明](docs/releases/v4.6.13.md) · [Release notes](docs/releases/v4.6.13.md#english).
