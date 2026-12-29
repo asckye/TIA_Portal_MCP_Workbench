@@ -267,8 +267,13 @@ namespace TiaMcp.Offline.Tests
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
-        public void Preservation_proof_compares_a_read_only_backup_with_a_none_export_candidate(bool originalChanged)
+        [InlineData(false, true)]
+        [InlineData(true, true)]
+        public void Preservation_proof_compares_a_read_only_backup_with_a_none_export_candidate(bool originalChanged, bool indented = false)
         {
+            // TIA Portal writes one element per line, so white space also surrounds the informative elements.
+            string WithReadOnly(string xml) => indented ? XDocument.Parse(PlcNetworkInsertionTests.WithReadOnly(xml)).ToString()
+                : PlcNetworkInsertionTests.WithReadOnly(xml);
             string backup = WithReadOnly(Main);
             Assert.NotEqual(Main, backup);
             var (candidate, _) = Insert(Main, Change(2));

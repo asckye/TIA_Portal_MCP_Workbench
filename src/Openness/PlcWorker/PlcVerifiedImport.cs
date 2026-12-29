@@ -294,7 +294,8 @@ namespace TiaMcp.PlcWorker.ModelContextProtocol
                 exportNone(path);
                 var candidate = PlcDocumentEditing.Parse(candidateXml);
                 var none = PlcDocumentEditing.Parse(PlcDocumentEditing.Read(path));
-                string expected = PlcDocumentEditing.Canonical(candidate);
+                // The same rules on both sides: as its own plan the candidate only loses the formatting of empty ObjectLists.
+                string expected = PlcDocumentEditing.Canonical(candidate, candidate, restored);
                 string actual = PlcDocumentEditing.Canonical(none, candidate, restored);
                 if (expected != actual)
                 {

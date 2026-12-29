@@ -83,6 +83,16 @@ namespace TiaMcp.Logic.ModelContextProtocol
         public static string Name(XDocument d) => Value(Child(Block(d), "AttributeList"), "Name");
         public static XElement[] Networks(XDocument d) => Block(d).Descendants().Where(e => e.Name.LocalName == "SW.Blocks.CompileUnit").ToArray();
 
+        // The line breaks and indentation around removed child elements. Call it only for an element that just lost its last child element
+        // (or a list that never holds a value): a leaf that was white space from the start is a value. Every text node must be a line
+        // break with indentation, so single spaces, CDATA, other characters and xml:space="preserve" stay exact.
+        private static void RemoveLeftoverFormatting(XElement parent)
+        {
+            if (parent.HasElements || parent.AncestorsAndSelf().Any(p => (string?)p.Attribute(XNamespace.Xml + "space") == "preserve")) return;
+            if (parent.Nodes().All(n => n is XText t && n is not XCData && t.Value.IndexOf('\n') >= 0 && t.Value.Trim(' ', '\t', '\r', '\n').Length == 0))
+                parent.Nodes().Remove();
+        }
+
         // One network without object IDs, with its wire UIds renumbered and attributes sorted. Equal shapes mean equal program text,
         // wiring and network texts; only the position and the document-wide IDs may differ. Informative content (WithReadOnly, such as
         // BlockNumber or ParameterModifiedTS of a call) and Informative="false" defaults are dropped, so a backup exported WithDefaults |
@@ -90,7 +100,11 @@ namespace TiaMcp.Logic.ModelContextProtocol
         internal static string NetworkShape(XElement network)
         {
             var copy = new XElement(network);
-            copy.Descendants().Where(e => string.Equals((string?)e.Attribute("Informative"), "true", StringComparison.OrdinalIgnoreCase)).Remove();
+            var informative = copy.Descendants()
+                .Where(e => string.Equals((string?)e.Attribute("Informative"), "true", StringComparison.OrdinalIgnoreCase)).ToArray();
+            var parents = informative.Select(e => e.Parent!).Distinct().ToArray();
+            informative.Remove();
+            foreach (var parent in parents) RemoveLeftoverFormatting(parent);
             copy.DescendantsAndSelf().Attributes("Informative").Where(a => a.Value.Equals("false", StringComparison.OrdinalIgnoreCase)).Remove();
             foreach (var list in copy.DescendantsAndSelf().Where(e => e.Name.LocalName == "AttributeList").ToArray())
                 list.ReplaceNodes(list.Nodes().Where(n => n is not XElement).Concat(list.Elements()
@@ -118,6 +132,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
         {
             var copy = new XDocument(document);
             foreach (var network in Networks(copy)) network.Remove();
+            // Also for a block that had no network yet, so both sides follow one rule. An ObjectList never holds a value.
+            foreach (var list in Block(copy).Elements("ObjectList")) RemoveLeftoverFormatting(list);
             return Canonical(copy);
         }
 
@@ -307,6 +323,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 var added = list.Elements("MultilingualText").Where(HasField).Take(2).ToArray();
                 if (added.Length == 1 && EmptyBlockText(added[0])) { added[0].Remove(); changed = true; }
             }
+            // Also for a list that was already empty, so the plan and the readback follow one rule. An ObjectList never holds a value.
+            RemoveLeftoverFormatting(list);
             // The full-style comparison already normalizes empty block ObjectLists. Elsewhere remove only the wrapper for added text.
             if ((normalizeEmptyList || changed && plan.Element("ObjectList") == null) && !list.HasAttributes && !list.HasElements && OnlyChildElements(list))
             { list.Remove(); changed = true; }
@@ -860,7 +878,11 @@ namespace TiaMcp.Logic.ModelContextProtocol
             if (value.Length == 0)
             {
                 entry?.Remove();
-                if (comment != null && !comment.HasElements) comment.Remove();
+                if (comment != null && !comment.HasElements)
+                {
+                    comment.Remove();
+                    RemoveLeftoverFormatting(member);
+                }
                 return;
             }
             if (comment == null)
