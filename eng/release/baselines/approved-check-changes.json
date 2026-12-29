@@ -48938,6 +48938,18 @@
           "identifier": "WireHost/Start( string release , string transport , bool inject = false , Func \u003C string , bool \u003E ? stopReadingAfter = null ):4da6047c63ff08dcb55965b781f24ec71751eb19064b713578a3dfa289af541d-\u003E23d4cf2120d2295f555929e8d28b0275f226a21787684dbf42ccf79d2f9642c3"
         }
       ]
+    },
+    {
+      "task": "4.6.13-shared-session",
+      "maintainerDate": "2026-12-28",
+      "reason": "Maintainer approved the shared session test for #56: it expects the typed offline refusal and its condition instead of the former exception type.",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Session/SharedHostSessionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SharedHostSessionTests/Plc_shared_cached_status_and_restart_remain_available_offline( string release ):7e43475bebc2b7e9988e4238fb7c5b0d77a959e1ea09e37f4dde715afac7cc38:1"
+        }
+      ]
     }
   ]
 }
