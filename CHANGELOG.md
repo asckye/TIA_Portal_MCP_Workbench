@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## [4.6.13] - 2026-12-28
+
+[版本说明](docs/releases/v4.6.13.md) · [Release notes](docs/releases/v4.6.13.md#english).
+
+### Fixed
+
+- The per-network comparison of `ImportPlcBlockVerified` no longer takes line breaks and indentation of a TIA Portal export for a changed network, for example around a call without parameters. Program content, wiring, constants and texts are still compared exactly ([#48](https://github.com/asckye/automation-engineering-workbench/issues/48), reported by SunnyLi-2000 from a test on V21).
+- `ImportPlcBlockVerified` 逐段比较时，不再把 TIA Portal 导出文件中的换行和缩进当成程序段改动，例如不带参数的调用周围的空白。程序内容、连线、常量和文本仍逐一精确比较（[#48](https://github.com/asckye/automation-engineering-workbench/issues/48)，SunnyLi-2000 在 V21 上测试后报告）。
+- Clearing the only comment of a member, or empty titles and comments that TIA Portal writes back, no longer causes a readback difference through leftover white space ([#48](https://github.com/asckye/automation-engineering-workbench/issues/48)).
+- 清除成员唯一的注释，或 TIA Portal 写回空的标题和注释后，导入后的核对不再因残留空白报告差异（[#48](https://github.com/asckye/automation-engineering-workbench/issues/48)）。
+- A service started with `--offline` says so when it refuses a call, in the reply and in the log (`condition=host-offline`), and names the steps to fix it. Before, the reply pointed to the environment or to an invalid argument ([#56](https://github.com/asckye/automation-engineering-workbench/issues/56), reported by Ljie0112).
+- 服务以 `--offline` 启动时，拒绝调用的回复和日志会写明这一原因（`condition=host-offline`）和处理方法。此前的回复会让人检查环境，或误报参数错误（[#56](https://github.com/asckye/automation-engineering-workbench/issues/56)，Ljie0112 报告）。
+
 ## [4.6.12] - 2026-12-24
 
 [版本说明](docs/releases/v4.6.12.md) · [Release notes](docs/releases/v4.6.12.md#english).
