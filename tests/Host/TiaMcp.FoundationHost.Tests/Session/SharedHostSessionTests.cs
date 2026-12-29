@@ -245,7 +245,9 @@ public sealed class SharedHostSessionTests
         var status = await worker.Observe("status", new JsonObject(), CancellationToken.None);
         Assert.True((bool?)status?["readiness"]?["ready"]);
         Assert.False((bool?)status?["session"]?["isConnected"]);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => worker.Call("ReadState", new JsonObject(), CancellationToken.None));
+        var refusal = await Assert.ThrowsAsync<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(
+            () => worker.Call("ReadState", new JsonObject(), CancellationToken.None));
+        Assert.Equal("host-offline", refusal.Condition);
         var restarted = await worker.RestartHostWorker(true, CancellationToken.None);
         Assert.True((bool?)restarted["success"]);
         Assert.Null(restarted["requiresExplicitRebind"]);
