@@ -25,7 +25,7 @@ Openness 没有按网络写入的接口，只能整块导出、整块导入。V2
 2. 用 `ExportPlcBlock` 导出目标块（例如 OB1），再用 `GetPlcBlockEditCapabilities` 取得 `documentFingerprint`。同时导出被调用块，作为必填的 `calleeFilePath` 传入：新网络按它的接口列出全部参数及其节和类型（与 TIA 导出一致），并检查所给引脚的名称和方向。调用 `PatchPlcBlockDocument`，`changes` 中只放一个 `insertBlockCallNetwork`：`position` 是新网络从 0 开始的序号（等于网络数时追加在末尾），`inputs`/`outputs` 是引脚到操作数的映射，写法同 `BuildPlcLadFcBlock`。先预览，检查 `networkInsertion` 中前后网络列表和 `unchangedNetworks`，再用 `dryRun=false` 写出新文件。完整参数见 `GetToolUsage(toolName="PatchPlcBlockDocument", operation="insertBlockCallNetwork")`。
 3. 用 `ImportPlcBlockVerified` 导入：先 `dryRun=true` 预览，审批后用返回的 `previewToken` 和 `compileAfterImport=true` 执行。文件只比备份多出网络时，结果中的 `networkPreservation` 给出 `unchangedNetworks` 和 `insertedNetworks`；读回后任一原有网络不同，验证即失败，备份保留。文件多出网络但还改了别处时，`networkPreservation.available` 为 false 并给出原因。
 
-限制：导入仍替换整个块；“其他网络未变”是导出文件比较得出的结论。只支持 V21/V21.1 导出的 LAD OB、FB 和 FC，每次调用只插入一个网络。未接线的参数不接线，编译结果才是依据。此功能只有离线测试，尚未在真实 TIA Portal 上验证。
+限制：导入仍替换整个块；“其他网络未变”是导出文件比较得出的结论。只支持 V21/V21.1 导出的 LAD OB、FB 和 FC，每次调用只插入一个网络。未接线的参数不接线，编译结果才是依据。真机只测过一次（V21，GitHub 用户报告）：在工程副本的 OB1 末尾追加一段，调用带实例 DB 的 FB，导入、读回和编译都通过。在中间位置插入、调用 FC 和 V21.1 尚未在真机上验证。
 
 ## V21 文档练习
 

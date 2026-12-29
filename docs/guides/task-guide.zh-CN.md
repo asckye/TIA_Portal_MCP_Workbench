@@ -155,6 +155,14 @@
 
 成功标志是预检的 `data.preflight.passed` 为真，一次批准后导入预览中的全部对象，且实际编译结束、错误数为 0。
 
+`AnalyzePlcCrossReferences` 会跳过导不出的块，继续分析其余的块。结果的 `scope` 写明分析了几个、跳过几个，`exports[].Evidence.reason` 给出每个未分析块的原因：
+
+- `inconsistent`：块不一致，先编译再重新分析。
+- `know-how-protected`、`export-refused`：TIA Portal 拒绝导出这个块，前者是受专有技术保护的块；`exceptionType` 是异常类型。TIA Portal 能导出的受保护块照常列出，但 `XmlContent` 为 `interface-only`，看不到其中的调用。
+- `connection-or-project-lost`、`interrupted`、`offline-not-confirmed`、`output-not-writable`：连接或工程已失效、操作被中断、无法确认 PLC 离线、输出目录不可写。导出到此为止，后面的块为 `not-attempted`。
+
+有块被跳过时，“没有找到引用”不说明没有引用：调用可能就在被跳过的块里。之后用 `AnalyzePlcReferences` 查询同一导出目录时也一样，它不知道哪些块没有导出。用户自己发起的 `ExportPlcBlocks` 等批量导出不跳过，仍在第一个失败处停止。
+
 | 现象 | 原因 | 怎么做 |
 |---|---|---|
 | `libraryContracts` 报告引脚不在接口卡上 | 引脚名称拼错，或调用的是另一版本的库块 | 按 `ListStandardPackages` 返回的接口卡核对引脚名称和方向，改好文件后重新暂存和预检。 |

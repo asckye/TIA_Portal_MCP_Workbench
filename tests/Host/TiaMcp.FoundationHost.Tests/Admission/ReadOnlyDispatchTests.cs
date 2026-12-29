@@ -125,6 +125,7 @@ public sealed class ReadOnlyDispatchTests
         Assert.Empty(fixture.Worker.Unsettled.Snapshot());
 
         // An ordinary export of the same blocks to the same directory is still a write dispatch.
+        Assert.True(apply.Remove("skipUnavailable"));
         await fixture.Worker.Call("ExportBlocks", apply, CancellationToken.None);
         Assert.True(journal.NativeCallIssued);
     }

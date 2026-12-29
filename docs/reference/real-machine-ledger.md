@@ -22,6 +22,9 @@ ARTIFACT-TARGET-CASE（未发布）：**NOT RUN**，需要真机确认。在 V14
 ISSUE-54（GitHub #54，多用户本地会话）：**NOT RUN**，维护方没有多用户服务器。目录布局 `<会话目录>\LS\<项目>.amc21` 只有一份 V21 用户报告，V17–V20 和 V21.1 是推断。
 在 TIA 中打开服务器项目副本的会话后，分别用 `.amcNN` 和 `.alsNN` 调用 `AttachOpenProject`，确认 `GetSessionState` 都返回 `.amcNN`；再执行一次读取和一次块导出，确认会话标记和服务器锁不变；`SaveProject`、编译、一次变量写入和 `ManageMultiuserSession` 的 `commit` 都应返回 `local-session-read-only`，会话不变。
 
+ISSUE-48（GitHub #48，在已有 LAD 块中插入块调用网络）：**部分已测**（V21，4.6.13，2026-12-29，GitHub 用户报告）。在工程副本上用 `PatchPlcBlockDocument` 的 `insertBlockCallNetwork` 给含三段 LAD 的 OB1 追加第四段，调用带实例 DB 的 FB。`ImportPlcBlockVerified` 预览返回 `available=true`、`unchangedNetworks=3`、`insertedNetworks=[3]`；应用后状态为 `DocumentReadbackMatched`，OB1 编译 0 错误、0 警告，独立读回确认前三段不变。工程未保存，未下载到 PLC。未测：在中间位置插入、调用 FC、V21.1。
+同一次测试的观察：另一个 OB 在过程中由一致变为不一致，内容指纹未变，单独编译后恢复一致，原因未知。
+
 ISSUE-29（GitHub #29）：**NOT RUN**。在 V17 与 V21 上 ConnectPortal、AttachOpenProject 后，在 TIA 界面中关闭工程（TIA 保持运行），然后分别执行：一次读取（如 `GetProjectTree`）、一次确认的 PLC 写入、一次确认的硬件族写入，以及关闭发生时正在执行的写入。核对前三者返回 `PROJECT_NOT_BOUND`（`rejected-before-operation`），进行中的写入返回 `OUTCOME_UNKNOWN` 且证据含 `projectClosed: true`；核对 `GetSessionState` 随后显示已连接 TIA 但没有工程，worker 会话未中毒，在 TIA 中重新打开工程后 `AttachOpenProject` 能再次绑定，TIA 中被中断写入的目标状态另行记录。
 
 FEAT-SECRET-b（4.1）**NOT RUN**。在审批卡输入凭据，逐项验证 `OpenProject` 打开 UMAC 工程、`ManagePlcSafety` 使用安全密码、`DownloadPlc` 使用模块访问密码、`GetPlcWebVars` 登录读取。核对目标、每次确认和实际结果，检查宿主及 worker 写出的日志、数据根文件、延迟结果和 AI 客户端对话中是否出现输入值。验收记录只记结论。

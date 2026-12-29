@@ -19,8 +19,9 @@ namespace TiaMcp.Adapters
             if(inventory.Length>1024) throw new AdapterPreconditionException("Group inventory exceeds the bounded batch scope.",parameter);
             return PlcExchangePolicy.Exact(inventory,x=>x.Path,path,parameter).Value;
         }
+        // skipUnavailable comes only from the host's own read-only analysis: a block that cannot be exported is skipped with its reason.
         public PlcBatchExportResult ExportBlocks(string softwarePath,string groupPath,string exportPath,bool recursive=false,int maxItems=128,
-                string expectedInventoryHash="",bool dryRun=true, string unitName = "", bool stripVolatile = false)
+                string expectedInventoryHash="",bool dryRun=true, string unitName = "", bool stripVolatile = false, bool skipUnavailable = false)
         {
             var selected=ReadSelection(softwarePath);
             var unit=PlcUnitScope.Optional(selected.Value,unitName);
@@ -30,17 +31,24 @@ namespace TiaMcp.Adapters
             if(path!=groupPath) throw new AdapterPreconditionException("Group path must preserve its validated segment identities.","groupPath");
             var group=BatchGroup(BlockGroups(PlcUnitScope.Blocks(selected.Value,unit)),path,"groupPath");
             var groups=recursive ? BlockGroups(group,path) : new[]{new Located<PlcBlockGroup>(path,group)};
-            var sources=BatchGroupsBounded(groups).SelectMany(g=>PlcNative.Blocks(g.Value).Select(b=>new PlcBatchExportSource {
-                Path=Child(g.Path,PlcNative.Name(b)),Consistent=PlcNative.IsConsistent(b),Capability=PlcBlockXmlPolicy
-                    .Export(ReleaseKey,PlcNative.Language(b).ToString(),b.IsKnowHowProtected),
-                Export=f=>{
-                    RequireTargetOffline(selected); if(!PlcNative.IsConsistent(b)) throw new InvalidOperationException("Block is no longer consistent.");
+            var sources=BatchGroupsBounded(groups).SelectMany(g=>PlcNative.Blocks(g.Value).Select(b=>{
+                var source=new PlcBatchExportSource { Path=Child(g.Path,PlcNative.Name(b)),Consistent=PlcNative.IsConsistent(b) };
+                source.Export=f=>{
+                    source.OfflineCheckRunning=true;
+                    RequireTargetOffline(selected);
+                    source.OfflineCheckRunning=false;
+                    if(!PlcNative.IsConsistent(b)) throw new PlcBlockInconsistentException();
                     PlcNative.Export(b,f,ExportOptions.None);
-                }
+                };
+                string language=PlcNative.Language(b).ToString();
+                source.KnowHowProtected=b.IsKnowHowProtected;
+                source.Capability=PlcBlockXmlPolicy.Export(ReleaseKey,language,source.KnowHowProtected);
+                return source;
             }));
             return PlcBatchExportPolicy
                 .Run("blocks",Project().Path.FullName,selected.ExactPath,path,recursive,exportPath,maxItems,dryRun,expectedInventoryHash,sources,()=>
-                    RequireTargetOffline(selected),unitName:unitName,stripVolatile:stripVolatile);
+                    RequireTargetOffline(selected),unitName:unitName,stripVolatile:stripVolatile,skipUnavailable:skipUnavailable,
+                    projectPath:()=>Project().Path.FullName);
         }
         public PlcBatchExportResult ExportTypes(string softwarePath,string groupPath,string exportPath,bool recursive=false,int maxItems=128,
                 string expectedInventoryHash="",bool dryRun=true, string unitName = "", bool stripVolatile = false, int offset = 0, int limit = 32)

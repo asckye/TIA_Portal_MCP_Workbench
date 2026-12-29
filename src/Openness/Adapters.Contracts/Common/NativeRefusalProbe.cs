@@ -99,12 +99,28 @@ namespace TiaMcp.Adapters.Contracts
         {
             if (HmiReadPolicy.ConnectionUnavailable(error)) return true;
             for (Exception? cause = error; cause != null; cause = cause.InnerException)
+                if (InterruptedLink(cause)) return true;
+            return false;
+        }
+
+        // Cancellation, timeout, a broken transport or a user abort anywhere in the chain, whatever else the chain holds.
+        internal static bool Interrupted(Exception error)
+        {
+            for (Exception? cause = error; cause != null; cause = cause.InnerException)
             {
-                if (cause is TimeoutException or OperationCanceledException or System.IO.EndOfStreamException or System.Net.Sockets.SocketException)
-                    return true;
-                for (var type = cause.GetType(); type != null; type = type.BaseType)
-                    if (type.FullName == "System.ServiceModel.CommunicationException") return true;
+                if (InterruptedLink(cause)) return true;
+                for (Type? type = cause.GetType(); type != null; type = type.BaseType)
+                    if (type.Name == "EngineeringUserAbortException") return true;
             }
+            return false;
+        }
+
+        private static bool InterruptedLink(Exception cause)
+        {
+            if (cause is TimeoutException or OperationCanceledException or System.IO.EndOfStreamException or System.Net.Sockets.SocketException)
+                return true;
+            for (var type = cause.GetType(); type != null; type = type.BaseType)
+                if (type.FullName == "System.ServiceModel.CommunicationException") return true;
             return false;
         }
     }

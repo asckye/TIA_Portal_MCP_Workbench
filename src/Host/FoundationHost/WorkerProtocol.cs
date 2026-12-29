@@ -106,7 +106,7 @@ internal static class WorkerProtocol
             throw new IOException("Exchange worker result belongs to a different project; session stopped.");
         if(operation is "ExportBlocks" or "ExportTypes" or "ExportTagTables")
         {
-            BatchExportContract.Validate(data,dryRun);
+            BatchExportContract.Validate(data,dryRun,PlcCrossReferenceAnalysis.SkipsUnavailable(operation,arguments));
             if(data["SoftwarePath"]!.GetValue<string>()!=TiaMcp.Adapters.Contracts.ObjectPathEncoding
                     .NormalizePath(arguments["softwarePath"]!.GetValue<string>()) ||
                 data["GroupPath"]!.GetValue<string>()!=TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath(arguments["groupPath"]!.GetValue<string>()) ||

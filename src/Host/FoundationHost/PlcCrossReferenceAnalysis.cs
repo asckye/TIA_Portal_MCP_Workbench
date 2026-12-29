@@ -11,7 +11,7 @@ internal static class PlcCrossReferenceAnalysis
 {
     internal static readonly Definition Definition =
         new("AnalyzePlcCrossReferences", "AnalyzePlcCrossReferences",
-            "[L2][PLC-Software][READ] Export and analyse an ordinary PLC software or exact block group in one call, bounded by maxBlocks (1..256). Uses the existing XML export path and offline AnalyzePlcReferences engine, never native CrossReferenceService. Exports retained under the session output root. Returns callers, callees and global reference sites per indexed block, export failures and unindexed files. Scope states exported block count and omitted blocks; SCL bodies, unselected units, system blocks, indirect calls, HMI and external clients are not covered. Partial/empty is never proof of no references or safe deletion. Optional unitName selects a standard software unit V16–V21; scope lists the selected units. No compile, save or project change.",
+            "[L2][PLC-Software][READ] Export and analyse an ordinary PLC software or exact block group in one call, bounded by maxBlocks (1..256). Uses XML export and the offline AnalyzePlcReferences engine, never native CrossReferenceService. Exports retained under the session output root. Returns callers, callees and global reference sites per indexed block and unindexed files. Skips inconsistent blocks and blocks TIA refuses to export; exports[].Evidence.reason says why. Scope states exported and skipped blocks; SCL bodies, unselected units, system blocks, indirect calls, HMI and external clients are not covered. Partial/empty is never proof of no references or safe deletion. Optional unitName selects a standard software unit V16–V21; scope lists the selected units. No compile, save or project change.",
             new[]{
             new Argument("softwarePath", Description: FoundationTools.ExactSoftwarePath),new Argument("groupPath","string",false,"",
                 "Block group to analyse, e.g. 'Group/Subgroup' ('' = root)."),
@@ -27,7 +27,7 @@ internal static class PlcCrossReferenceAnalysis
             "cross-references", Guid.NewGuid().ToString("N"));
     }
     private static readonly ConditionalWeakTable<IFoundationWorker, OutputRoot> Roots = new();
-    // Only the exact apply request issued by this analysis can export as a project read.
+    // Only the exact requests issued by this analysis can export as a project read and skip blocks.
     private static readonly ConditionalWeakTable<JsonObject, string> AnalysisExports = new();
 
     internal static bool IsAnalysisExport(string operation, JsonObject arguments)
@@ -37,6 +37,26 @@ internal static class PlcCrossReferenceAnalysis
             || !CallerInputFiles.IsInsideOutputRoot(directory, TiaMcp.Core.Protocol.Locations.DataLocations.Current.ReportsDirectory))
             throw new IOException("The analysis export must remain in its session output directory.");
         return true;
+    }
+
+    private const string SkipArgument = "skipUnavailable";
+    internal static bool SkipsUnavailable(string operation, JsonObject arguments)
+        => operation == "ExportBlocks" && (bool?)arguments[SkipArgument] == true;
+
+    // Every other export stops at its first failure, so no other request may carry the internal argument.
+    internal static void RequireOwnSkip(string operation, JsonObject arguments)
+    {
+        if (arguments.ContainsKey(SkipArgument) && !IsAnalysisExport(operation, arguments))
+            throw new ArgumentException("skipUnavailable is reserved for the AnalyzePlcCrossReferences export.", SkipArgument);
+    }
+
+    // The exact argument object identifies the request; the worker client checks it before it resolves a software alias.
+    private static async Task<(JsonNode? Result, JsonObject Arguments)> Export(IFoundationWorker worker, JsonObject arguments, string directory,
+        CancellationToken token)
+    {
+        AnalysisExports.Add(arguments, directory);
+        try { return await worker.CallWithResolvedArguments("ExportBlocks", arguments, token).ConfigureAwait(false); }
+        finally { AnalysisExports.Remove(arguments); }
     }
 
     internal static async Task<JsonObject> Run(IFoundationWorker worker, JsonObject values, CancellationToken token)
@@ -52,19 +72,16 @@ internal static class PlcCrossReferenceAnalysis
             ["unitName"] = values["unitName"]?.DeepClone() ?? JsonValue.Create(""), ["softwarePath"] = values["softwarePath"]!.DeepClone(),
             ["groupPath"] = values["groupPath"]!.DeepClone(), ["recursive"] = values["recursive"]!.DeepClone(), ["exportPath"] = directory, ["maxItems"] =
                 maximum,
-            ["dryRun"] = true, ["expectedInventoryHash"] = "" };
-        var (preview, export) = await worker.CallWithResolvedArguments("ExportBlocks", previewArguments, token).ConfigureAwait(false);
-        BatchExportContract.Validate(preview, true);
+            ["dryRun"] = true, ["expectedInventoryHash"] = "", [SkipArgument] = true };
+        var (preview, export) = await Export(worker, previewArguments, directory, token).ConfigureAwait(false);
+        BatchExportContract.Validate(preview, true, true);
         export["expectedInventoryHash"] = (string?)preview?["InventoryHash"] ?? throw new InvalidDataException("Export inventory hash missing.");
         export["dryRun"] = false;
         export["confirm"] = true;
         export["expectedProjectFile"] = preview!["ProjectFile"]?.DeepClone();
         token.ThrowIfCancellationRequested();
-        AnalysisExports.Add(export, directory);
-        JsonNode? result;
-        try { result = await worker.Call("ExportBlocks", export, token).ConfigureAwait(false); }
-        finally { AnalysisExports.Remove(export); }
-        BatchExportContract.Validate(result, false);
+        var (result, _) = await Export(worker, export, directory, token).ConfigureAwait(false);
+        BatchExportContract.Validate(result, false, true);
         var report = Report((string)export["softwarePath"]!, directory, result!.AsObject());
         report["unitName"] = values["unitName"]?.DeepClone() ?? JsonValue.Create("");
         report["scope"] = "Selected units: " + ((string?)values["unitName"] is { Length: > 0 } unit ? unit : "none (PLC root)") + ". "
@@ -88,7 +105,7 @@ internal static class PlcCrossReferenceAnalysis
         int failed = items.Count(n => (string?)n?["Status"] == "failed");
         var error = partial ? new Error("Export or indexing did not complete; inspect the retained scope and item evidence.",
             new PartialFailureDetails(indexed, failed + indexingFailures,
-                items.Count(n => (string?)n?["Status"] == "not-attempted")))
+                items.Count(n => (string?)n?["Status"] is "not-attempted" or "inconsistent")))
             : incomplete ? new Error("No reference analysis completed; inspect the retained export and indexing evidence.",
                 new IoFailedDetails(report["analysisFailure"] == null ? "export-plc-blocks" : "index-plc-exports", (string?)report["exportDirectory"])) : null;
         var details = new Dictionary<string, JsonElement>();
@@ -98,6 +115,18 @@ internal static class PlcCrossReferenceAnalysis
         return Envelope.Create(report, error, new Meta(DateTimeOffset.UtcNow, release, "AnalyzePlcCrossReferences", id,
             outcome, partial ? Execution.Partial : incomplete ? Execution.ReadOnly : Execution.Completed, BehaviorPolicy.Current, Completeness.Partial, null,
                 warnings));
+    }
+
+    // What the export left out. An unanalysed block can still call or use every object, so the scope names the gap.
+    private static string Skipped(JsonArray items)
+    {
+        var skipped = items.Where(n => (string?)n?["Status"] != "exported")
+            .GroupBy(n => (string?)n?["Evidence"]?["reason"] ?? (string?)n?["Status"], StringComparer.Ordinal).ToArray();
+        int hidden = items.Count(n => (string?)n?["Status"] == "exported" && (string?)n?["XmlContent"] == "interface-only");
+        return (skipped.Length == 0 ? "" : "Skipped " + skipped.Sum(group => group.Count()) + " of " + items.Count + " blocks ("
+                + string.Join(", ", skipped.Select(group => group.Key + " " + group.Count())) + "): their calls and references are missing here; "
+                + "see exports[].Evidence.reason. ")
+            + (hidden == 0 ? "" : hidden + " exported blocks are interface-only: their code, calls and references are not visible. ");
     }
 
     internal static JsonObject Report(string software, string directory, JsonObject export)
@@ -121,7 +150,8 @@ internal static class PlcCrossReferenceAnalysis
             ["writeOutcomeUnknown"] = (bool?)export["OutcomeUnknown"] == true,
             ["coverageComplete"] = false, ["dataComplete"] = false, ["safeToDelete"] = false,
             ["scope"] = "Covers " + exported + " exported blocks of software " + software
-                + "; blocks not exported are not analysed. Only selected root/user or software-unit block groups; other units and system blocks are excluded. "
+                + "; blocks not exported are not analysed. " + Skipped(items)
+                + "Only selected root/user or software-unit block groups; other units and system blocks are excluded. "
                 + "Only explicit SimaticML calls and global symbol sites are indexed; text SCL, indirect/dynamic calls, HMI and external clients are not " +
                     "covered. "
                 + "Not queried or partial never means zero references; an empty result is not proof of no references."

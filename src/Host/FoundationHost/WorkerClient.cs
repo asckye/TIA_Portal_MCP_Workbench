@@ -335,6 +335,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
     private async Task<(JsonNode? Result, JsonObject Arguments)> CallCore(string operation, JsonObject arguments, bool managed, bool settling,
         CancellationToken token, bool refreshSharedStatus = true)
     {
+        PlcCrossReferenceAnalysis.RequireOwnSkip(operation, arguments);
         if (operation == "Disconnect")
         {
             if (arguments.Count != 0) throw new ArgumentException("Disconnect takes no arguments.");
