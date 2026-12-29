@@ -48921,6 +48921,23 @@
           "identifier": "ProjectClosedFixture/Run( string scenario ):950ff919e9576a92dc46f406b868bf72c45f6bc0f2cee6d024fc7c3926d0ba0a-\u003E81898c3751970bdf128a4c814caee5b5ae14d83a98ea3fb3d6e882ab250546a9"
         }
       ]
+    },
+    {
+      "task": "4.6.13",
+      "maintainerDate": "2026-12-28",
+      "reason": "Maintainer approved the two test changes for #56: the offline refusal test expects the real reason instead of a general environment failure, and the wire host helper can start a host offline.",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Admission/BeforeOperationFailureTests.cs",
+          "kind": "test-removed",
+          "identifier": "BeforeOperationFailureTests/Offline_native_refusal_is_an_environment_failure( ):9e288adfc48e263319180f7698c61df9bc6a70497d5db279aef78315a271269e"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Transport/WireGoldenClient.cs",
+          "kind": "helper-changed",
+          "identifier": "WireHost/Start( string release , string transport , bool inject = false , Func \u003C string , bool \u003E ? stopReadingAfter = null ):4da6047c63ff08dcb55965b781f24ec71751eb19064b713578a3dfa289af541d-\u003E23d4cf2120d2295f555929e8d28b0275f226a21787684dbf42ccf79d2f9642c3"
+        }
+      ]
     }
   ]
 }
