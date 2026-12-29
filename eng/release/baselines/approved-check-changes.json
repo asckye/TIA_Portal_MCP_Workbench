@@ -48950,6 +48950,73 @@
           "identifier": "SharedHostSessionTests/Plc_shared_cached_status_and_restart_remain_available_offline( string release ):7e43475bebc2b7e9988e4238fb7c5b0d77a959e1ea09e37f4dde715afac7cc38:1"
         }
       ]
+    },
+    {
+      "task": "4.6.14",
+      "maintainerDate": "2026-12-29",
+      "reason": "The cross-reference analysis skips blocks that cannot be exported (#48): three tool-list samples carry the new description, nine worker signature samples gain the internal skipUnavailable parameter, default false",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v17.txt",
+          "kind": "fixture-changed",
+          "identifier": "86de721e3e457e584daff166113260a79980ff58d0eeaae1cafb7824ec2a908d-\u003Ebaa12accf1ffad5cb7927b287cd5cbbe78e7e67ddce32f8b29ed29d30b8f204e"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v20.txt",
+          "kind": "fixture-changed",
+          "identifier": "4d2af81be92fe02e7f01d0c45a23b6465482ce8825531a19e9c3e30b04a3355e-\u003E6ad67d4a1a2aed9ce2ab4ad6fbc6948abe829ca5b0514783311ce3dfdd85a3a2"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v21.txt",
+          "kind": "fixture-changed",
+          "identifier": "356906efa7ac2b9387b16a7be1575d856d836e1b6ea5c45fb4ff62508208bf25-\u003Eda03b1d43c376c5c36f31f83b9df10d4b284e5a163d34b293121c14366ddc9b5"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/14sp1.txt",
+          "kind": "fixture-changed",
+          "identifier": "7134d97206b07f266fb91b0af4e12b6b50676b055381e6380b934056ec7d0244-\u003E160fedd7e2736258c0e04a07e8c83ad8e54c9ec042eb1b3ebf053b82eb789d75"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/15.1.txt",
+          "kind": "fixture-changed",
+          "identifier": "1ea09c4ad337f1f723b00c2cd3c8f5c246fc6f179ebc467c4544b1f9597e4c57-\u003E223e1d72abf5f488d95e68c775d1127a124664f22c227fb2a260ea79fcac0f2f"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/16.txt",
+          "kind": "fixture-changed",
+          "identifier": "3c6ef5816fc83e1886f5befe3bff02abfc99925cc4a4b38fa340654d744723c5-\u003Eee9ca7ab8811b754dbb9b46531133c89319c45d440f068b60992d98f0e6f9390"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/17.txt",
+          "kind": "fixture-changed",
+          "identifier": "3c6ef5816fc83e1886f5befe3bff02abfc99925cc4a4b38fa340654d744723c5-\u003Eee9ca7ab8811b754dbb9b46531133c89319c45d440f068b60992d98f0e6f9390"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/18.txt",
+          "kind": "fixture-changed",
+          "identifier": "86a8835617dfb5ce54ad38e8eab34c0475c5fd24d7857dfa99bde439aa970b5a-\u003Ed51c9e73fc40df243278f53bebe373eb625ffb8310ebb30b2161cfb72f842dea"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/19.txt",
+          "kind": "fixture-changed",
+          "identifier": "d7fed447fa7f20a5ff55b1c38525752879fe892dfaa5995947168470b65c4547-\u003Ea90cf76b3898e3638c0d569fcd0b3bc95544ba75b3847bf1f7345f2482ef3169"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/20.txt",
+          "kind": "fixture-changed",
+          "identifier": "d7fed447fa7f20a5ff55b1c38525752879fe892dfaa5995947168470b65c4547-\u003Ea90cf76b3898e3638c0d569fcd0b3bc95544ba75b3847bf1f7345f2482ef3169"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/21.1.txt",
+          "kind": "fixture-changed",
+          "identifier": "228392995b139c1dc00404a172f27baa2a5061dc1e839a74cf9c341f7e3b96cf-\u003E50d800919bf14ed63715647629b3232ca16198b86950bc454120517b559feed8"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/21.txt",
+          "kind": "fixture-changed",
+          "identifier": "d7fed447fa7f20a5ff55b1c38525752879fe892dfaa5995947168470b65c4547-\u003Ea90cf76b3898e3638c0d569fcd0b3bc95544ba75b3847bf1f7345f2482ef3169"
+        }
+      ]
     }
   ]
 }
