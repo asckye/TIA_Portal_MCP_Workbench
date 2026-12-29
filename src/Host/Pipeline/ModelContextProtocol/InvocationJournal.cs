@@ -39,12 +39,13 @@ namespace TiaMcpServer.ModelContextProtocol
             return envelope;
         }
 
-        // Typed refusals caused by the TIA installation, its access control or the worker itself. Session state (no Portal, busy,
-        // closed project) and anything the caller supplies stay out.
+        // Typed refusals caused by the TIA installation, its access control, the worker itself or a host started with --offline.
+        // Session state (no Portal, busy, closed project) and anything the caller supplies stay out.
         private static readonly string[] EnvironmentConditions =
         {
             TiaMcp.Adapters.Contracts.OpennessRefusals.AccessDenied, TiaMcp.Adapters.Contracts.OpennessRefusals.MissingProducts,
-            TiaMcp.Adapters.Contracts.OpennessRefusals.LicenseNotFound, "worker-faulted", "tia-not-responding"
+            TiaMcp.Adapters.Contracts.OpennessRefusals.LicenseNotFound, "worker-faulted", "tia-not-responding",
+            TiaMcp.Adapters.Contracts.BeforeOperationFailure.HostOfflineCondition
         };
 
         // One host log line for a call the environment or the host itself stopped before dispatch (a reasonCategory, a readiness

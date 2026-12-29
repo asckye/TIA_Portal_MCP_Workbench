@@ -375,13 +375,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
                 FoundationWorkerRequest.ToolName, UnsettledRequestIds());
             if (CallRunning && (lane != null || !settlementDrain.IsCompleted)) throw Busy();
             token.ThrowIfCancellationRequested();
-            if (!nativeEnabled && !managed)
-            {
-                var offline = new InvalidOperationException(
-                    "Native calls are disabled by --offline. Start a normal configured session to use Openness.");
-                TiaMcp.Adapters.Contracts.BeforeOperationFailure.Mark(offline.Data, TiaMcp.Adapters.Contracts.BeforeOperationFailure.Environment);
-                throw offline;
-            }
+            if (!nativeEnabled && !managed) throw TiaMcp.Adapters.Contracts.BeforeOperationFailure.HostOfflineRefusal();
             if (!managed && operation != "Attach") RequireCurrentOwner();
             if (!managed) RequireBindingProcess(operation);
             if (!managed && operation == "Attach" && arguments["processId"] is JsonValue selected && selected.TryGetValue<int>(out int selectedPid))

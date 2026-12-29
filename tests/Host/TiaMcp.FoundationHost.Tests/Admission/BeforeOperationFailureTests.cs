@@ -177,7 +177,7 @@ public sealed class BeforeOperationFailureTests
     }
 
     [Theory, InlineData("openness-access-denied"), InlineData("missing-products"), InlineData("license-not-found"), InlineData("worker-faulted"),
-        InlineData("tia-not-responding")]
+        InlineData("tia-not-responding"), InlineData("host-offline")]
     public void Typed_environment_refusal_writes_a_log_line(string condition)
     {
         string? line = TypedRefusalLine(condition);
@@ -202,13 +202,14 @@ public sealed class BeforeOperationFailureTests
     }
 
     [Fact]
-    public async Task Offline_native_refusal_is_an_environment_failure()
+    public async Task Offline_native_refusal_names_the_offline_host()
     {
         using var client = new WorkerClient("21", Path.Combine(Path.GetTempPath(), "absent-worker.exe"), "", false);
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => client.Call("ReadState", new JsonObject(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<AdapterPreconditionException>(() => client.Call("ReadState", new JsonObject(), CancellationToken.None));
         var body = FoundationV4Result.Failure("21", "GetSessionState", "fixture", false, false, null, error).Structured()!;
-        Assert.Equal("before-operation", (string?)body["error"]?["details"]?["condition"]);
-        Assert.Equal("environment", (string?)body["error"]?["details"]?["reasonCategory"]);
+        Assert.Equal("host-offline", (string?)body["error"]?["details"]?["condition"]);
+        Assert.Null(body["error"]?["details"]?["reasonCategory"]);
+        Assert.Contains("--offline", (string?)body["error"]?["message"]);
     }
 
     [Theory]

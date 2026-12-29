@@ -253,6 +253,7 @@ MCP 的 `WRITE` / `ONLINE-WRITE` 实际执行默认等待工作台审批后才�
 | 找不到 API | 版本、安装根目录和对应 Openness 安装 |
 | 连接超时 | 服务端实际 IP、服务运行状态、网络和防火墙规则 |
 | HTTP 503 / 未就绪 | 查看服务端日志 |
+| 读取或连接 TIA Portal 时返回 `condition=host-offline` | 服务以 `--offline` 启动，不会调用 TIA Portal。从启动命令或服务配置中去掉 `--offline`，重启服务，再重新连接 AI 客户端；`InitializeEnvironment` 不能改变它，其中的 `host.nativeCallsDisabledByConfiguration=true` 表示同一设置 |
 | 连接后没有工程 | 用当前版本的连接示例明确绑定目标工程 |
 | 工具不存在 | 检查当前版本目录，V20/V21 再使用 FindTools |
 | AI 说会话是只读的，不肯写入 | `GetSessionState` 中的 `sessionState.switches.approval.readOnly=true` 只表示 AI 客户端不能远程关闭人工审批开关，并非工程或会话只读。离线写操作先用 `dryRun=true` 预览，再传 `dryRun=false`，在工作台批准即可执行 |

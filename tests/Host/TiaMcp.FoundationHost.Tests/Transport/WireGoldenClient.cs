@@ -71,7 +71,8 @@ internal sealed class WireHost : IDisposable
     { this.process = process; this.image = image; Directory = directory; Transport = transport; }
 
     // stopReadingAfter: the stdio client reads nothing after the first line that matches, until ReadToEnd.
-    internal static async Task<WireHost> Start(string release, string transport, bool inject = false, Func<string, bool>? stopReadingAfter = null)
+    internal static async Task<WireHost> Start(string release, string transport, bool inject = false, Func<string, bool>? stopReadingAfter = null,
+        bool offline = false)
     {
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string directory = Path.Combine(root, "bin-build", "wire-golden-tests", Guid.NewGuid().ToString("N"));
@@ -91,6 +92,7 @@ internal sealed class WireHost : IDisposable
             start.ArgumentList.Add(arg);
         if (transport == "http") { start.ArgumentList.Add("--http-prefix"); start.ArgumentList.Add("http://127.0.0.1:0/"); }
         foreach (string arg in new[] { "--plc-worker", "--worker-exe", exe, "--public-api", AppContext.BaseDirectory }) start.ArgumentList.Add(arg);
+        if (offline) start.ArgumentList.Add("--offline");
         start.Environment["TIA_MCP_DATA_DIRECTORY"] = directory; start.Environment["TiaPortalLocation"] = "";
         start.Environment["TIA_MCP_FIXTURE_LEASE_ROOT"] = Path.Combine(directory, "leases");
         start.Environment["TIA_MCP_DIAGNOSTICS_DIRECTORY"] = Path.Combine(directory, "diagnostics");

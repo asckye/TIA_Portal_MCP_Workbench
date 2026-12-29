@@ -13,6 +13,7 @@ namespace TiaMcp.Adapters.Contracts
     {
         public const string Condition = "before-operation";
         public const string ReleaseMismatchCondition = "release-mismatch";
+        public const string HostOfflineCondition = "host-offline";
         // Exception.Data key a host or worker sets when it knows which stage failed.
         public const string CategoryKey = "foundationBeforeOperationCategory";
         // Value-free start facts for the host log only: the stage that failed and the exit code of a worker that died.
@@ -46,7 +47,7 @@ namespace TiaMcp.Adapters.Contracts
                     return refusal.Condition switch
                     {
                         ReleaseMismatchCondition => ReleaseMismatch,
-                        "worker-data-root" or AdapterPreconditionException.FolderNotWritableCondition => Environment,
+                        "worker-data-root" or HostOfflineCondition or AdapterPreconditionException.FolderNotWritableCondition => Environment,
                         "worker-faulted" => WorkerStart,
                         _ => ProjectState
                     };
@@ -119,6 +120,12 @@ namespace TiaMcp.Adapters.Contracts
                         + sibling.Key + ")."
                     : ", or use the server release for the running version if one is available."), ReleaseMismatchCondition, null);
         }
+
+        // The host was started with --offline. The start command decides this, so no tool can change it.
+        public static AdapterPreconditionException HostOfflineRefusal()
+            => AdapterPreconditionException.Failed("Native calls are disabled: this service was started with --offline and does not call TIA Portal. "
+                + "Nothing was changed. Remove --offline from the start command, restart the service, then reconnect the client. "
+                + "InitializeEnvironment cannot change this.", HostOfflineCondition, null);
 
         public static void Mark(IDictionary data, string category)
         {
