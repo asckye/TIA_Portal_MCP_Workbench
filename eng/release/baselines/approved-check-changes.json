@@ -49017,6 +49017,73 @@
           "identifier": "d7fed447fa7f20a5ff55b1c38525752879fe892dfaa5995947168470b65c4547-\u003Ea90cf76b3898e3638c0d569fcd0b3bc95544ba75b3847bf1f7345f2482ef3169"
         }
       ]
+    },
+    {
+      "task": "4.6.16",
+      "maintainerDate": "2026-12-30",
+      "reason": "Maintainer approved in chat on 2026-12-30: the GitHub repository was renamed to asckye/TIA_Portal_MCP_Workbench, so tests, fixtures and canned replies that hold its address name the new one; the updater test covers the former and the new name; no assertion is weakened",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Catalog/ToolUsageTests.cs",
+          "kind": "expectation-changed",
+          "identifier": "ToolUsageTests/Run( SdkMcpServer server , Action \u003C bool , string \u003E check , IReadOnlyList \u003C string \u003E releases , bool catalogChecks )/repository:b3cbfc377b02bc8be644b984223f8511037b65b94d98f67c4264b9c807e67736-\u003E670353155731e9bfd14e5922cb996d103d8a74ad6b49d1b45e6ca425c20a40ce"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Catalog/ToolUsageTests.cs",
+          "kind": "helper-changed",
+          "identifier": "ToolUsageTests/Run( SdkMcpServer server , Action \u003C bool , string \u003E check , IReadOnlyList \u003C string \u003E releases , bool catalogChecks )/RunRelease:503ef8232708abdacaf38b10b29e3aa79ac3885aac4a7d9cb8861572a372029c-\u003E66e870d84960de4399ab8e3dd288a03adbde72cb7e88e7a6dbc83e844651034c"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Catalog/ToolUsageTests.cs",
+          "kind": "helper-changed",
+          "identifier": "ToolUsageTests/Run( SdkMcpServer server , Action \u003C bool , string \u003E check , IReadOnlyList \u003C string \u003E releases , bool catalogChecks ):0640b874c2c313dfac59f0e387244fcef8755ccd525cb0c6158a1d4a2e88ee95-\u003E9060d44f9651fbcb9609d33d9dfa20b8629d94effe6f7c80d65f393d60babcba"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Host/UpdateFallbackTests.cs",
+          "kind": "helper-changed",
+          "identifier": "UpdateFallbackTests.RecordingHandler/SendAsync( HttpRequestMessage request , CancellationToken token ):0a098c751a3838766e16eccbbc748a54d08726f997028867b0367e268d68ac65-\u003Ec088acf3d97fe59b38db01233acd5855c69c1d84c644857b6166c54596c8dc5e"
+        },
+        {
+          "path": "tests/Host/TiaMcp.ToolPipeline.Tests/Fixtures/EngineSource20.json",
+          "kind": "fixture-changed",
+          "identifier": "2fb780cf70fb5bdf03b6f745913aa961c915974521fad67c6b746332033ddae4-\u003Ef645baad57876e27bf8b99d45d3a7efdb5f495e3a7d9adf091ceafa130714049"
+        },
+        {
+          "path": "tests/Host/TiaMcp.ToolPipeline.Tests/Fixtures/EngineSource21.json",
+          "kind": "fixture-changed",
+          "identifier": "db5d0f6ddc0d8ea537d8d7dc917197f0112e544fcf98cffd1632debf6aac49f0-\u003Eea4b92acca3694e6bb0cd6a169dcf0152206efb00df396b9da0d43ba20553136"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrereleaseTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrereleaseTests/NotVerifiedSectionComesFromTheLedgerAndTheChecklist( ):407677749af88b3765a2e20fd389bf7ad408fae2ede052a3bb497719a448c041:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PublishPreparedTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PublishPreparedTests/Publish_commands_default_to_the_renamed_repository( ):f65362e8dd3c159ee42b98ed30d8e14e2f033cbace5aa7b806635a7a47279b6f:1"
+        },
+        {
+          "path": "tests/Tooling/TiaMcp.Updater.Tests/PrereleaseChannelTests.cs",
+          "kind": "test-framework-changed",
+          "identifier": "TiaMcp.Updater.Tests.PrereleaseChannelTests/Renamed_repository_redirects_latest_then_uses_the_new_repository_for_assets( ):Fact-\u003ETheory"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Configuration.Tests/Tests.cs",
+          "kind": "helper-changed",
+          "identifier": "TiaOpenness.Gui.Configuration.Tests/Run( Action \u003C bool , string \u003E check , Action \u003C string , string \u003E skip , string output ):85003db32b366e92eec80be84e0a803ae3912421c1136c519d0f1976b4116bfd-\u003E60a7ef27fe5e77fab992bcabda6615d7442d6fb002f26707d33a06af79d992ae"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Configuration.Tests/Tests.cs",
+          "kind": "helper-changed",
+          "identifier": "TiaOpenness.Gui.Configuration.Tests/WorkbenchUiTests( string output ):b2525d68d396451818a740635b8f341b2bc6a3ac251635e1abb2d40c734708f4-\u003Edc485e14972cf5d248180e6d54125d39bdc7bbd4e4211a938138318b47bd37d8"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/ProblemReportTests.cs",
+          "kind": "expectation-changed",
+          "identifier": "TiaOpenness.Gui.Tests.ProblemReportTests/Issue_address_holds_only_the_version_release_tool_and_error_code( )/start:2dc6a2dc6772076bfdc090fea700f3a1ed30c9909eff4492584eaa825e5a515c-\u003Ea00ef23a4a9f3e863c6b9dccbd8f516d460a2fb095caae4c3bb6e5ca60cfd498"
+        }
+      ]
     }
   ]
 }
