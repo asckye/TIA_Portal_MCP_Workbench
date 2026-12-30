@@ -13,12 +13,13 @@ public sealed class UpdateFallbackTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Stable_update_uses_the_renamed_repository_and_follows_the_old_API_redirect(bool legacy)
+    [InlineData(true, "asckye/automation-" + "engineering-workbench")]
+    public async Task Stable_update_uses_the_renamed_repository_and_follows_the_old_API_redirect(bool legacy,
+        string former = "asckye/TIA_Portal_" + "Openness_MCP")
     {
-        const string current = "asckye/automation-engineering-workbench";
-        const string former = "asckye/TIA_Portal_" + "Openness_MCP";
+        const string current = "asckye/TIA_Portal_MCP_Workbench";
         const string renamedPath = "/repos/" + current + "/releases/latest";
-        const string formerPath = "/repos/" + former + "/releases/latest";
+        string formerPath = "/repos/" + former + "/releases/latest";
         var requests = new List<string>();
         await using var api = WebApplication.CreateSlimBuilder().Build();
         api.Urls.Add("http://127.0.0.1:0");
@@ -58,7 +59,7 @@ public sealed class UpdateFallbackTests
     {
         using var handler = new RecordingHandler(false);
         using var http = new HttpClient(handler);
-        var result = await Host.CheckForUpdate("asckye/automation-engineering-workbench", 15, "4.0.0-beta.3", http);
+        var result = await Host.CheckForUpdate("asckye/TIA_Portal_MCP_Workbench", 15, "4.0.0-beta.3", http);
         Assert.False((bool?)result.Meta!["success"]);
         Assert.Null(result.Meta["latestVersion"]);
         Assert.NotNull(result.Meta["apiProblem"]);
@@ -76,7 +77,7 @@ public sealed class UpdateFallbackTests
     {
         using var handler = new RecordingHandler(true);
         using var http = new HttpClient(handler);
-        var result = await Host.CheckForUpdate("asckye/automation-engineering-workbench", 15, "3.3.0", http);
+        var result = await Host.CheckForUpdate("asckye/TIA_Portal_MCP_Workbench", 15, "3.3.0", http);
         Assert.True((bool?)result.Meta!["success"]);
         Assert.Equal("3.3.0", (string?)result.Meta["latestVersion"]);
         Assert.Contains(handler.Requests, url => url.EndsWith("/releases/latest", StringComparison.Ordinal));
@@ -88,7 +89,7 @@ public sealed class UpdateFallbackTests
     {
         using var handler = new RecordingHandler(false);
         using var http = new HttpClient(handler);
-        var result = await Host.CheckForUpdate("asckye/automation-engineering-workbench", 15, "3.3.0", http);
+        var result = await Host.CheckForUpdate("asckye/TIA_Portal_MCP_Workbench", 15, "3.3.0", http);
         Assert.True((bool?)result.Meta!["success"]);
         Assert.DoesNotContain(" MB", result.Items!.First());
     }
@@ -128,10 +129,10 @@ public sealed class UpdateFallbackTests
             if (url.EndsWith("/releases/latest", StringComparison.Ordinal))
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) {
                     RequestMessage = new HttpRequestMessage(HttpMethod.Get,
-                        "https://github.com/asckye/automation-engineering-workbench/releases/tag/v3.3.0"), Content = new StringContent("") });
+                        "https://github.com/asckye/TIA_Portal_MCP_Workbench/releases/tag/v3.3.0"), Content = new StringContent("") });
             Assert.Contains("expanded_assets/v3.3.0", url);
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = request,
-                Content = new StringContent("<a href=\"/asckye/automation-engineering-workbench/releases/download/v3.3.0/"
+                Content = new StringContent("<a href=\"/asckye/TIA_Portal_MCP_Workbench/releases/download/v3.3.0/"
                     + "TIA_MCP_Delivery_v3.3.0_20260101.zip\">ZIP</a>" + (size ? "<span>512 MB</span>" : "")) });
         }
     }

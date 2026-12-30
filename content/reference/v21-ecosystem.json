@@ -433,8 +433,8 @@
         "screening": "catalogued"
       },
       {
-        "repository": "asckye/automation-engineering-workbench",
-        "url": "https://github.com/asckye/automation-engineering-workbench",
+        "repository": "asckye/TIA_Portal_MCP_Workbench",
+        "url": "https://github.com/asckye/TIA_Portal_MCP_Workbench",
         "screening": "search_hit_only_not_qualified"
       },
       {

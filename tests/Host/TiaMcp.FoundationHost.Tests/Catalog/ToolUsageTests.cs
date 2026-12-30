@@ -163,7 +163,7 @@ internal static class ToolUsageTests
                 check(JsonNode.DeepEquals(usage["inputSchema"], JsonNode.Parse(tool.ProtocolTool.InputSchema.GetRawText())), "usage reflects actual schema");
                 if (tool.ProtocolTool.Name == "CheckProductUpdate")
                 {
-                    const string repository = "asckye/automation-engineering-workbench";
+                    const string repository = "asckye/TIA_Portal_MCP_Workbench";
                     check((string?)usage["inputSchema"]?["properties"]?["repository"]?["default"] == repository
                         && (string?)usage["parameterSources"]?["repository"]?["exampleValue"] == repository,
                         "update schema default and usage example name the current repository: " + release);

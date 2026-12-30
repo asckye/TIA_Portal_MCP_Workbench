@@ -144,6 +144,16 @@ internal static class RepositoryChecks
     }
     internal static List<string> ForbiddenScripts(IEnumerable<string> names) => names.Distinct().Order(StringComparer.Ordinal).Where(p => Path.GetExtension(p).ToLowerInvariant() is ".ps1" or ".psm1" or ".bat" or ".cmd").Select(p => "Forbidden tracked script file: " + p).ToList();
     internal const string FormerRepositoryName = "TIA_Portal_" + "Openness_MCP";
+    // Retired by ADR 0063. Reported only as asckye/<name>: the bare name is also the product slug (SBOM property prefix).
+    internal const string SecondFormerRepositoryName = "automation-" + "engineering-workbench";
+
+    // Records of the second name that stay as written: the decision that chose it, the approval log and a copy of a historic docs/README.md.
+    private static readonly HashSet<string> SecondFormerNameRecords = new(StringComparer.Ordinal)
+    {
+        "docs/standards/decisions/0039-repository-rename-never-reuse-old-name.md",
+        "eng/release/baselines/approved-check-changes.json",
+        "tests/Release/TiaMcp.ReleaseTool.Tests/Vectors/Scorecard/docs-readme.md.txt"
+    };
 
     internal static IEnumerable<string> NonGitRepositoryNameFiles(string root, IEnumerable<string> names, DeliveryRules rules)
     {
@@ -187,12 +197,20 @@ internal static class RepositoryChecks
         var publishedNotes = frozen.Select(m => PrereleaseNotes.NotesPath(m.Groups["version"].Value)).ToHashSet(StringComparer.Ordinal);
         // A qualified upstream source and a local checkout path can retain the name.
         // Anchor paths at a token boundary so a slash inside an HTTPS or SSH URL cannot hide a repository reference.
-        const string localRoot = @"(?:[A-Z]:[\\/]|\\\\|~[\\/]|\.{1,2}[\\/]|/(?!/))";
+        // The owner is part of the second reference, so for it a leading "/asckye/" is a root-relative address, not a local path.
+        const string startsLocal = @"(?:[A-Z]:[\\/]|\\\\|~[\\/]|\.{1,2}[\\/]|/(?!/";
+        const string localRoot = startsLocal + "))", localRootExceptOwner = startsLocal + "|asckye/))";
         const string localPath = """(?<![\w./\\:@-])""" + localRoot + """(?:[^\s\/\\:"'`<>|]*[\\/])*""";
         const string quotedPath = """["'`]""" + localRoot + """(?:[^\/\\:"'`<>|\r\n]*[\\/])*""";
         const string windowsPath = """\b[A-Z]:[\\/](?:[^/\\:"'`<>|\r\n]*[\\/])*?""";
-        var otherReferences = new Regex(@"(?:\b(?:bulaofen0036-coder|chin9933)/|" + localPath + "|" + quotedPath + "|" + windowsPath + ")"
-            + FormerRepositoryName, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        const string otherReference = @"(?:\b(?:bulaofen0036-coder|chin9933)/|" + localPath + "|" + quotedPath + "|" + windowsPath + ")";
+        var otherSecondReference = otherReference.Replace(localRoot, localRootExceptOwner, StringComparison.Ordinal);
+        const RegexOptions options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+        (string Reference, Regex Others)[] retired =
+        [
+            (FormerRepositoryName, new Regex(otherReference + FormerRepositoryName, options)),
+            ("asckye/" + SecondFormerRepositoryName, new Regex(otherSecondReference + SecondFormerRepositoryName, options))
+        ];
         var errors = new List<string>();
         var map = PackageMap.Load(root);
         foreach (var name in names.Distinct().Order(StringComparer.Ordinal))
@@ -204,7 +222,9 @@ internal static class RepositoryChecks
             var path = Path.Combine(root, name);
             if (!File.Exists(path)) continue;
             var content = name == "CHANGELOG.md" ? changelog : File.ReadAllText(path);
-            if (!content.Contains(FormerRepositoryName, StringComparison.OrdinalIgnoreCase) || content.Contains('\0')) continue;
+            var candidates = retired.Take(SecondFormerNameRecords.Contains(name) ? 1 : 2)
+                .Where(entry => content.Contains(entry.Reference, StringComparison.OrdinalIgnoreCase)).ToArray();
+            if (candidates.Length == 0 || content.Contains('\0')) continue;
             bool inHistory = false;
             int number = 0;
             using var reader = new StringReader(content);
@@ -213,9 +233,9 @@ internal static class RepositoryChecks
                 number++;
                 if (name == "CHANGELOG.md" && lastPublishedHeading != null && line.StartsWith(lastPublishedHeading, StringComparison.Ordinal)) inHistory = true;
                 if (inHistory && !line.StartsWith("[Unreleased]:", StringComparison.OrdinalIgnoreCase)) continue;
-                if (line.Contains(FormerRepositoryName, StringComparison.OrdinalIgnoreCase)
-                    && otherReferences.Replace(line, "").Contains(FormerRepositoryName, StringComparison.OrdinalIgnoreCase))
-                    errors.Add($"{name}:{number}: retired repository name (use asckye/automation-engineering-workbench)");
+                if (candidates.Any(entry => line.Contains(entry.Reference, StringComparison.OrdinalIgnoreCase)
+                    && entry.Others.Replace(line, "").Contains(entry.Reference, StringComparison.OrdinalIgnoreCase)))
+                    errors.Add($"{name}:{number}: retired repository name (use asckye/TIA_Portal_MCP_Workbench)");
             }
         }
         return errors;

@@ -318,8 +318,8 @@ namespace TiaOpenness.Gui.Configuration
                         // Final design texts (maintainer 2026-11-21): release link and homepage show their targets.
                         (() => Content("OpenReleases"), "GitHub Releases ↗", "GitHub Releases ↗"),
                         (() => Content("OpenData"), "Open folder", "打开文件夹"),
-                        (() => Content("OpenProjectPage"), "github.com/asckye/automation-engineering-workbench",
-                            "github.com/asckye/automation-engineering-workbench"),
+                        (() => Content("OpenProjectPage"), "github.com/asckye/TIA_Portal_MCP_Workbench",
+                            "github.com/asckye/TIA_Portal_MCP_Workbench"),
                         (() => Content("RailLog"), "Logs", "日志")
                     };
                     Assert(form.ConnectionGuide.Content.ToString() == Loc.Current["Config.ConnectGuide"],
@@ -592,9 +592,9 @@ namespace TiaOpenness.Gui.Configuration
                 Assert(UpdateCheck.Compare("2.8.0", "2.7.62") > 0 && UpdateCheck.Compare("v2.7.62", "2.7.62") == 0 && UpdateCheck
                         .Compare("2.7.9", "2.7.62") < 0 && UpdateCheck.Compare(null, "1.0.0") < 0,
                         "update: numeric version comparison ignores a leading v and sorts empty lowest");
-                Assert(UpdateCheck.TagFromLocation("https://github.com/asckye/automation-engineering-workbench/releases/tag/v2.7.62") == "v2.7.62"
+                Assert(UpdateCheck.TagFromLocation("https://github.com/asckye/TIA_Portal_MCP_Workbench/releases/tag/v2.7.62") == "v2.7.62"
                     && UpdateCheck.TagFromLocation("https://github.com/x/y/releases") == null, "update: release page redirect yields the tag");
-                string releaseJson = "{\"tag_name\":\"v2.8.0\",\"html_url\":\"https://github.com/asckye/automation-engineering-workbench/releases/tag/v2.8.0\","
+                string releaseJson = "{\"tag_name\":\"v2.8.0\",\"html_url\":\"https://github.com/asckye/TIA_Portal_MCP_Workbench/releases/tag/v2.8.0\","
                     + "\"assets\":[{\"name\":\"TIA_MCP_Delivery_v2.8.0_20260921.zip\",\"size\":16147645},"
                     + "{\"name\":\"TIA_MCP_Delivery_v2.8.0_20260921.sha256\",\"size\":64}]}";
                 var release = UpdateCheck.ParseRelease(releaseJson, "2.7.62", UpdateCheck.Repository);

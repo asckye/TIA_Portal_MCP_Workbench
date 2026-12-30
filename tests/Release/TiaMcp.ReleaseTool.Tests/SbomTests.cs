@@ -28,6 +28,7 @@ public sealed class SbomTests
         Assert.Contains("\"timestamp\": \"2026-12-14T16:30:00Z\"", text);
         Assert.Equal(new string('a', 64), (string?)document["metadata"]!["component"]!["hashes"]![0]!["content"]);
         Assert.Equal("urn:uuid:aaaaaaaa-aaaa-8aaa-8aaa-aaaaaaaaaaaa", (string?)document["serialNumber"]);
+        Assert.StartsWith("pkg:github/asckye/tia_portal_mcp_workbench@v", (string?)document["metadata"]!["component"]!["purl"], StringComparison.Ordinal);
         Assert.DoesNotContain("\r", text);
         Assert.DoesNotContain(tree.Root, text);
         var purls = Components(document).Select(row => (string)row["purl"]!).ToArray();

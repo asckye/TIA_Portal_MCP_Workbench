@@ -3,7 +3,7 @@
 - 状态：已采纳
 - 日期：2026-12-14
 - 决策者：维护者 2026-12-14 对 D1–D4 回复“按推荐采纳”。
-- 置信度：中。依据是本机 PublicAPI 副本的静态比对和 [issue #31](https://github.com/asckye/automation-engineering-workbench/issues/31) 的用户报告，未在 V21.1 真机上验证。
+- 置信度：中。依据是本机 PublicAPI 副本的静态比对和 [issue #31](https://github.com/asckye/TIA_Portal_MCP_Workbench/issues/31) 的用户报告，未在 V21.1 真机上验证。
 - 相关：[计划](../../plan/plan.md) 4.6-A；[ADR 0056](0056-architecture-blueprint-refactor.md)。
 
 ## 背景

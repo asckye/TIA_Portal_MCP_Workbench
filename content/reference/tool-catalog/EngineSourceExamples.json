@@ -529,7 +529,7 @@
     "arguments": {},
     "parameters": {
       "repository": {
-        "exampleValue": "asckye/automation-engineering-workbench"
+        "exampleValue": "asckye/TIA_Portal_MCP_Workbench"
       },
       "timeoutSeconds": {
         "exampleValue": 15

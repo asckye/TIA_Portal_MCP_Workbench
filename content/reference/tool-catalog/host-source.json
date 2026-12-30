@@ -17579,7 +17579,7 @@
           "type": "string",
           "default": "UpdateLogic.DefaultRepository",
           "description": "repository: GitHub owner/name to query (default the project's repository).",
-          "value": "asckye/automation-engineering-workbench"
+          "value": "asckye/TIA_Portal_MCP_Workbench"
         },
         "timeoutSeconds": {
           "type": "int",

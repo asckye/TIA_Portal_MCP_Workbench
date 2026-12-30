@@ -100,7 +100,8 @@ internal static class Sbom
         {
             ["type"] = "file", ["name"] = path, ["hashes"] = Hashes("SHA-256", files[path])
         }).ToArray());
-        var productPurl = $"pkg:github/asckye/automation-engineering-workbench@v{input.Version}";
+        // Package URLs of GitHub repositories are lower case.
+        var productPurl = $"pkg:github/asckye/tia_portal_mcp_workbench@v{input.Version}";
         var document = new JsonObject
         {
             ["$schema"] = $"http://cyclonedx.org/schema/bom-{SpecVersion}.schema.json",

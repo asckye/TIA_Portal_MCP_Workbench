@@ -14,7 +14,7 @@ public sealed class PublishPreparedTests
     public void Publish_commands_default_to_the_renamed_repository()
     {
         var options = Options.Parse(["-Version", "4.0.0-rc.2"], Program.BooleanOptions);
-        Assert.Equal("asckye/automation-engineering-workbench", ReleaseCommands.PreparedPublishOptions(options).Repository);
+        Assert.Equal("asckye/TIA_Portal_MCP_Workbench", ReleaseCommands.PreparedPublishOptions(options).Repository);
     }
 
     [Theory]

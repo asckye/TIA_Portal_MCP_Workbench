@@ -405,6 +405,32 @@ public sealed class AccessibilityTests(WpfContext wpf)
     }
 
     [Fact]
+    public void Settings_shows_the_whole_repository_address()
+    {
+        wpf.Run(() =>
+        {
+            var window = Window();
+            try
+            {
+                WpfContext.ShowWindow(window);
+                window.OpenSettings();
+                var settings = (Views.SettingsView)window.FindName("SettingsContent");
+                settings.ShowSection("About"); WpfContext.Drain();
+                Assert.True(settings.OpenProjectPage.IsVisible);
+                // An AccessText would drop the first underscore of the repository name.
+                Assert.Empty(DesktopCapture.Descendants<AccessText>(settings.OpenProjectPage));
+                var address = Assert.Single(DesktopCapture.Descendants<TextBlock>(settings.OpenProjectPage));
+                Assert.Equal("github.com/" + Configuration.UpdateCheck.Repository, address.Text);
+                Assert.Equal((TextWrapping.Wrap, TextTrimming.None), (address.TextWrapping, address.TextTrimming));
+                var full = new TextBlock { Text = address.Text, FontFamily = address.FontFamily, FontSize = address.FontSize, FontWeight = address.FontWeight };
+                full.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Assert.True(address.ActualWidth >= full.DesiredSize.Width - 1, $"{address.ActualWidth} < {full.DesiredSize.Width}");
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Fact]
     public void Drawer_and_confirmation_trap_Tab_accept_Escape_and_restore_focus()
     {
         wpf.Run(() =>

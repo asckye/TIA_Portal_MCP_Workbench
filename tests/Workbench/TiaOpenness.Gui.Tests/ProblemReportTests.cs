@@ -224,7 +224,7 @@ public sealed class ProblemReportTests(WpfContext wpf) : IDisposable
     [Fact]
     public void Issue_address_holds_only_the_version_release_tool_and_error_code()
     {
-        const string start = "https://github.com/asckye/automation-engineering-workbench/issues/new?template=bug_report.yml";
+        const string start = "https://github.com/asckye/TIA_Portal_MCP_Workbench/issues/new?template=bug_report.yml";
         Assert.Equal(start + "&bundle=v4.6.3&release=V21&tool=CompilePlcSoftware&result=COMPILE_ERRORS",
             ProblemReport.IssueAddress("v4.6.3", "21", "CompilePlcSoftware", "COMPILE_ERRORS"));
         Assert.Equal(start + "&bundle=v4.6.3-beta.2&release=V14%20SP1", ProblemReport.IssueAddress("v4.6.3-beta.2", "14sp1"));

@@ -1,6 +1,6 @@
 # 0039 GitHub 仓库改名为 automation-engineering-workbench，旧名永不再用
 
-- 状态：已采纳
+- 状态：已采纳；仓库名被 [ADR 0063](0063-repository-renamed-tia-portal-mcp-workbench.md) 取代，旧名永不再用的规则仍有效
 - 日期：2026-11-22
 - 决策者：维护者
 - 置信度：高

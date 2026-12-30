@@ -210,11 +210,12 @@ namespace TiaMcp.Updater.Tests
             }
         }
 
-        [Fact]
-        public void Renamed_repository_redirects_latest_then_uses_the_new_repository_for_assets()
+        [Theory]
+        [InlineData("/asckye/automation-" + "engineering-workbench")]
+        [InlineData("/asckye/TIA_Portal_MCP_Workbench")]
+        public void Renamed_repository_redirects_latest_then_uses_the_new_repository_for_assets(string renamed)
         {
             using var fixture = new ChannelFixture("3.3.0") { FailApi = true };
-            const string renamed = "/asckye/automation-engineering-workbench";
             var requests = new List<string>();
             fixture.Redirect = url =>
             {

@@ -1,13 +1,13 @@
 # <img src="docs/assets/app-icon.png" width="48" height="48" alt="钴蓝色三层叠板工作台图标"> 自动化工程工作台（适用于 TIA Portal）
 
-[![最新版本](https://img.shields.io/github/v/release/asckye/automation-engineering-workbench)](https://github.com/asckye/automation-engineering-workbench/releases/latest)
-[![下载次数](https://img.shields.io/github/downloads/asckye/automation-engineering-workbench/total)](https://github.com/asckye/automation-engineering-workbench/releases)
-[![GitHub 星标](https://img.shields.io/github/stars/asckye/automation-engineering-workbench)](https://github.com/asckye/automation-engineering-workbench/stargazers)
-[![许可证：MIT](https://img.shields.io/github/license/asckye/automation-engineering-workbench)](LICENSE)
+[![最新版本](https://img.shields.io/github/v/release/asckye/TIA_Portal_MCP_Workbench)](https://github.com/asckye/TIA_Portal_MCP_Workbench/releases/latest)
+[![下载次数](https://img.shields.io/github/downloads/asckye/TIA_Portal_MCP_Workbench/total)](https://github.com/asckye/TIA_Portal_MCP_Workbench/releases)
+[![GitHub 星标](https://img.shields.io/github/stars/asckye/TIA_Portal_MCP_Workbench)](https://github.com/asckye/TIA_Portal_MCP_Workbench/stargazers)
+[![许可证：MIT](https://img.shields.io/github/license/asckye/TIA_Portal_MCP_Workbench)](LICENSE)
 
 **让 AI 编程助手读写和测试西门子 TIA Portal 工程，每个写操作都先在桌面工作台等你批准。**
 
-[English](README.md) · [文档目录](docs/README.md) · [新手使用指南](docs/getting-started/beginners.zh-CN.md) · [中文任务指南](docs/guides/task-guide.zh-CN.md) · [下载交付包](https://github.com/asckye/automation-engineering-workbench/releases)
+[English](README.md) · [文档目录](docs/README.md) · [新手使用指南](docs/getting-started/beginners.zh-CN.md) · [中文任务指南](docs/guides/task-guide.zh-CN.md) · [下载交付包](https://github.com/asckye/TIA_Portal_MCP_Workbench/releases)
 
 ![工作台项目页按真实接线绘制 LAD 网络，包括触点、线圈和 FB 调用，左侧是 PLC_1 的项目树](docs/assets/workbench-ladder.zh-CN.png)
 
@@ -52,7 +52,7 @@
 ## 快速开始
 
 1. 安装对应版本的西门子 TIA Portal、Openness 组件及许可证，并将当前 Windows 账户加入 `Siemens TIA Openness` 用户组。
-2. 从 [Releases](https://github.com/asckye/automation-engineering-workbench/releases) 下载交付 ZIP 及其 `.sha256` 校验文件，完整解压到较短的固定本地目录；该目录须不需要管理员权限就能写入，不要放在 `C:\Program Files`。
+2. 从 [Releases](https://github.com/asckye/TIA_Portal_MCP_Workbench/releases) 下载交付 ZIP 及其 `.sha256` 校验文件，完整解压到较短的固定本地目录；该目录须不需要管理员权限就能写入，不要放在 `C:\Program Files`。
 3. 运行 `TiaOpenness.exe`。在 **检查** 页选择 AI 客户端的位置，点击 **一键配置**；完成后页面给出要填进 AI 客户端的地址。第 4 步是手动完成同样的配置。
 4. 在 **MCP** 页选择本机 TIA 版本和连接拓扑（**本机直连** 或 **虚拟机 / 远程**），启动服务并复制服务地址。在 AI 客户端中把该地址添加为 HTTP（Streamable HTTP）类型的 MCP 服务，不需要密钥。使用期间保持工作台打开。各客户端的写法见[配置指南](docs/getting-started/configuration.md#在-ai-客户端中填写地址)。
 5. 让 AI 客户端处理已打开的工程；或切换到 **项目** 页，绑定工程与 PLC，自己浏览、导出、导入、编译和保存。常用提示词见[中文任务指南](docs/guides/task-guide.zh-CN.md)。
@@ -78,7 +78,7 @@
 4. **分阶段报告结果**：300 多个写工具在 `meta.stages` 中分别报告 `write`、`readback`、`compile`、`save`、`download` 和 `behavior`；结果未知（`OUTCOME_UNKNOWN`）的写入不会自动重发。
 5. **隔离实体 PLC**：在线写入必须给出明确的 IPv4 地址，即使关闭写入审批仍须工作台批准；下载到实体 PLC 还须确认物理目标。
 
-细节和当前例外见[写入保护](docs/reference/capabilities.md#写入保护)和[安全标准与威胁模型](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/security.md)。
+细节和当前例外见[写入保护](docs/reference/capabilities.md#写入保护)和[安全标准与威胁模型](https://github.com/asckye/TIA_Portal_MCP_Workbench/blob/master/docs/standards/security.md)。
 
 ## 网络与隐私
 
@@ -136,7 +136,7 @@ V21.1（未经真机验证）：未运行，510 个注册工具。
 ## 文档与社区
 
 - [文档目录](docs/README.md) · [变更记录](CHANGELOG.md) · [第三方许可证](docs/licenses/THIRD-PARTY-NOTICES.md)
-- 问题报告和功能建议请提交到 [GitHub Issues](https://github.com/asckye/automation-engineering-workbench/issues)。
+- 问题报告和功能建议请提交到 [GitHub Issues](https://github.com/asckye/TIA_Portal_MCP_Workbench/issues)。
 
 ## 开发和维护
 
@@ -150,11 +150,11 @@ dotnet run --project eng/release -- prepare -Version 4.6.15 -BuildOnly -PublicAp
 
 从 4.6 起，每个发布在 ZIP 和 `.sha256` 之外附 CycloneDX 格式的 SBOM（`.cdx.json`）。从源码到发布包的完整步骤见下方的发布流程，核对方法见[网络与隐私](docs/guides/network-and-privacy.zh-CN.md#发布完整性)。
 
-[构建与验证](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/manuals/validation.md) · [发布流程](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/manuals/release.md) · [开发进度](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/plan/progress.md) · [运行时布局](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/design.md#3-运行时布局)
+[构建与验证](https://github.com/asckye/TIA_Portal_MCP_Workbench/blob/master/docs/manuals/validation.md) · [发布流程](https://github.com/asckye/TIA_Portal_MCP_Workbench/blob/master/docs/manuals/release.md) · [开发进度](https://github.com/asckye/TIA_Portal_MCP_Workbench/blob/master/docs/plan/progress.md) · [运行时布局](https://github.com/asckye/TIA_Portal_MCP_Workbench/blob/master/docs/standards/design.md#3-运行时布局)
 
 ## 星标趋势
 
-[![asckye/automation-engineering-workbench 的星标数随时间变化图](https://api.star-history.com/svg?repos=asckye/automation-engineering-workbench&type=Date)](https://star-history.com/#asckye/automation-engineering-workbench&Date)
+[![asckye/TIA_Portal_MCP_Workbench 的星标数随时间变化图](https://api.star-history.com/svg?repos=asckye/TIA_Portal_MCP_Workbench&type=Date)](https://star-history.com/#asckye/TIA_Portal_MCP_Workbench&Date)
 
 ## 来源、许可证和商标
 

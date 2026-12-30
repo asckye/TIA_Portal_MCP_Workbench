@@ -10,7 +10,7 @@ namespace TiaMcp.ReleaseTool;
 // Maintainer tooling: it reads through the authenticated `gh` CLI, sends nothing, and ships nothing.
 internal static class UsageStats
 {
-    internal const string DefaultRepository = "asckye/automation-engineering-workbench";
+    internal const string DefaultRepository = "asckye/TIA_Portal_MCP_Workbench";
     internal const string ReleasesFile = "releases.csv", RepoFile = "repo.csv", TrafficFile = "traffic.csv",
         ReferrersFile = "referrers.csv", PathsFile = "paths.csv";
 

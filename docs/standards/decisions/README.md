@@ -50,7 +50,7 @@
 | [0036](0036-workbench-final-ide-layout.md) | 工作台最终 IDE 布局：活动栏、命令面板、合并页面，审批红线不变 | 已采纳；一级页面数与客户端页由 0061 更改 | 2026-11-20 | — |
 | [0037](0037-undeclared-map-keys.md) | 未声明的映射键与原生诊断 | 已采纳 | 2026-11-13 | — |
 | [0038](0038-keyless-http-transport.md) | HTTP 传输不设访问密钥，局域网使用由用户在可信网络中自行启用 | 已采纳 | 2026-11-19、2026-11-23 | — |
-| [0039](0039-repository-rename-never-reuse-old-name.md) | GitHub 仓库改名为 automation-engineering-workbench，旧名永不再用 | 已采纳 | 2026-11-22 | RENAME-GH |
+| [0039](0039-repository-rename-never-reuse-old-name.md) | GitHub 仓库改名为 automation-engineering-workbench，旧名永不再用 | 已采纳；仓库名被 0063 取代 | 2026-11-22 | RENAME-GH |
 | [0040](0040-readiness-before-approval.md) | 没有就绪的 TIA 环境时，会启动 worker 的工具在审批前拒绝（补充 0004） | 已采纳 | 2026-11-22 | RDY-RESTART |
 | [0041](0041-unregister-cfc-chart-protection.md) | 撤下 ManageCfcChartProtection，八个版本都不注册 | 已采纳 | 2026-11-21 | LOW-A |
 | [0042](0042-accepted-risks-for-4-0.md) | 4.0 接受的风险：更新包不签名，密码作为工具参数传入 | 已采纳 | 2026-11-23 | — |
@@ -74,6 +74,7 @@
 | [0060](0060-native-v21-1-release-key.md) | V21.1 作为独立版本键 21.1 接入；V21 不再接受 V21.1 安装，不自动升级工程，首发不含 CFC、DCC、TestSuite 工具 | 已采纳 | 2026-12-14 | — |
 | [0061](0061-workbench-address-only.md) | 工作台只给出 MCP 地址，不再配置 AI 客户端；一级页面变为七个，本机服务不需要管理员权限 | 已采纳 | 2026-12-15 | — |
 | [0062](0062-shorter-tool-list.md) | 工具列表只留说明，验证状态与边注移到 `GetToolUsage`；lite 不带 `outputSchema`；可选的 `compact` 档 | 已采纳 | 2026-12-16 | — |
+| [0063](0063-repository-renamed-tia-portal-mcp-workbench.md) | GitHub 仓库改名为 TIA_Portal_MCP_Workbench，两个旧名永不再用 | 已采纳 | 2026-12-30 | — |
 
 ## 待补写的决定
 

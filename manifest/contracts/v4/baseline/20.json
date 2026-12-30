@@ -7140,7 +7140,7 @@
         "additionalProperties": false,
         "properties": {
           "repository": {
-            "default": "asckye/automation-engineering-workbench",
+            "default": "asckye/TIA_Portal_MCP_Workbench",
             "description": "repository: GitHub owner/name to query (default the project's repository).",
             "type": "string"
           },

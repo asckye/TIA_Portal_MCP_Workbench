@@ -176,7 +176,7 @@ public sealed partial class PrereleaseTests
     {
         var status = RealMachineStatusGenerator.Read(Root);
         var block = PrereleaseNotes.DraftBlock(Ledger, Checklist, status, FixtureTranslations(), false);
-        Assert.Contains("https://github.com/asckye/automation-engineering-workbench/blob/master/" + PrereleaseNotes.LedgerPath,
+        Assert.Contains("https://github.com/asckye/TIA_Portal_MCP_Workbench/blob/master/" + PrereleaseNotes.LedgerPath,
             block, StringComparison.Ordinal);
         foreach (var key in CatalogJson.Keys)
         {

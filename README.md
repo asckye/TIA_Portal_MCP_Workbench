@@ -1,13 +1,13 @@
 # <img src="docs/assets/app-icon.png" width="48" height="48" alt="Cobalt Workbench icon with three stacked plates"> Automation Engineering Workbench for TIA Portal
 
-[![Latest release](https://img.shields.io/github/v/release/asckye/automation-engineering-workbench)](https://github.com/asckye/automation-engineering-workbench/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/asckye/automation-engineering-workbench/total)](https://github.com/asckye/automation-engineering-workbench/releases)
-[![GitHub stars](https://img.shields.io/github/stars/asckye/automation-engineering-workbench)](https://github.com/asckye/automation-engineering-workbench/stargazers)
-[![License: MIT](https://img.shields.io/github/license/asckye/automation-engineering-workbench)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/asckye/TIA_Portal_MCP_Workbench)](https://github.com/asckye/TIA_Portal_MCP_Workbench/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/asckye/TIA_Portal_MCP_Workbench/total)](https://github.com/asckye/TIA_Portal_MCP_Workbench/releases)
+[![GitHub stars](https://img.shields.io/github/stars/asckye/TIA_Portal_MCP_Workbench)](https://github.com/asckye/TIA_Portal_MCP_Workbench/stargazers)
+[![License: MIT](https://img.shields.io/github/license/asckye/TIA_Portal_MCP_Workbench)](LICENSE)
 
 **Let AI coding agents read, write and test Siemens TIA Portal projects, while every write waits for your approval in a desktop Workbench.**
 
-[中文](README.zh-CN.md) · [Documentation](docs/README.md) · [Beginner guide (Chinese)](docs/getting-started/beginners.zh-CN.md) · [Task guide (Chinese)](docs/guides/task-guide.zh-CN.md) · [Downloads](https://github.com/asckye/automation-engineering-workbench/releases)
+[中文](README.zh-CN.md) · [Documentation](docs/README.md) · [Beginner guide (Chinese)](docs/getting-started/beginners.zh-CN.md) · [Task guide (Chinese)](docs/guides/task-guide.zh-CN.md) · [Downloads](https://github.com/asckye/TIA_Portal_MCP_Workbench/releases)
 
 ![Workbench Project page drawing a LAD network with contacts, a coil and an FB call, next to the project tree of PLC_1](docs/assets/workbench-ladder.png)
 
@@ -52,7 +52,7 @@ Each TIA release has its own host, `runtime/v<key>/TiaMcp.FoundationHost.exe --r
 ## Quick start
 
 1. Install the matching Siemens TIA Portal release, Openness and licenses, and add your Windows account to the `Siemens TIA Openness` group.
-2. Download the delivery ZIP and its `.sha256` file from [Releases](https://github.com/asckye/automation-engineering-workbench/releases), and extract the whole archive to a short, permanent folder that you can write to without administrator rights, not `C:\Program Files`.
+2. Download the delivery ZIP and its `.sha256` file from [Releases](https://github.com/asckye/TIA_Portal_MCP_Workbench/releases), and extract the whole archive to a short, permanent folder that you can write to without administrator rights, not `C:\Program Files`.
 3. Run `TiaOpenness.exe`. On the **Doctor** page, choose where your AI client runs and select **Set up**; it prepares everything and shows the address for the AI client. Step 4 does the same by hand.
 4. On **MCP**, select your TIA Portal release and topology (**Local Direct** or **VM / Remote**), start the service and copy its address. Add the address to your AI client as an HTTP (Streamable HTTP) MCP server, without a key. The Workbench must stay open. [How to enter it (Chinese)](docs/getting-started/configuration.md#在-ai-客户端中填写地址).
 5. Ask your AI client to work on the open project, or switch to **Project**, bind the project and PLC, and browse, export, import, compile and save yourself. Ready-to-copy prompts are in the [task guide (Chinese)](docs/guides/task-guide.zh-CN.md).
@@ -78,7 +78,7 @@ One bilingual (English / Chinese) window, `TiaOpenness.exe`, with the pages **Pr
 4. **Stage-by-stage results:** over 300 write tools report `write`, `readback`, `compile`, `save`, `download` and `behavior` separately in `meta.stages`; an `OUTCOME_UNKNOWN` write is never replayed automatically.
 5. **Physical PLC isolation:** online writes need explicit IPv4 addresses and Workbench approval even when write approval is off; downloads to a physical PLC also need a physical-target confirmation.
 
-Details and the current exceptions are in [write protection (Chinese)](docs/reference/capabilities.md#写入保护) and the [security model](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/security.md).
+Details and the current exceptions are in [write protection (Chinese)](docs/reference/capabilities.md#写入保护) and the [security model](https://github.com/asckye/TIA_Portal_MCP_Workbench/blob/master/docs/standards/security.md).
 
 ## Network and privacy
 
@@ -153,7 +153,7 @@ All nine runtimes and the Workbench build against the official SDKs; functional,
 ## Documentation and community
 
 - [Documentation index](docs/README.md) · [Changelog](CHANGELOG.md) · [Third-party notices](docs/licenses/THIRD-PARTY-NOTICES.md)
-- Report bugs and request features in [GitHub Issues](https://github.com/asckye/automation-engineering-workbench/issues).
+- Report bugs and request features in [GitHub Issues](https://github.com/asckye/TIA_Portal_MCP_Workbench/issues).
 
 ## Development
 
@@ -188,11 +188,11 @@ dotnet run --project eng/release -- prepare -Version 4.6.15 -BuildOnly -PublicAp
 
 The executables are unsigned, and your own build has a different ZIP hash because the package records its build time.
 
-[Build and validation](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/manuals/validation.md) · [Release workflow](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/manuals/release.md) · [Development progress](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/plan/progress.md) · [Runtime layout](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/design.md#3-运行时布局)
+[Build and validation](https://github.com/asckye/TIA_Portal_MCP_Workbench/blob/master/docs/manuals/validation.md) · [Release workflow](https://github.com/asckye/TIA_Portal_MCP_Workbench/blob/master/docs/manuals/release.md) · [Development progress](https://github.com/asckye/TIA_Portal_MCP_Workbench/blob/master/docs/plan/progress.md) · [Runtime layout](https://github.com/asckye/TIA_Portal_MCP_Workbench/blob/master/docs/standards/design.md#3-运行时布局)
 
 ## Star history
 
-[![Star history chart for asckye/automation-engineering-workbench](https://api.star-history.com/svg?repos=asckye/automation-engineering-workbench&type=Date)](https://star-history.com/#asckye/automation-engineering-workbench&Date)
+[![Star history chart for asckye/TIA_Portal_MCP_Workbench](https://api.star-history.com/svg?repos=asckye/TIA_Portal_MCP_Workbench&type=Date)](https://star-history.com/#asckye/TIA_Portal_MCP_Workbench&Date)
 
 ## Origin, license and trademarks
 

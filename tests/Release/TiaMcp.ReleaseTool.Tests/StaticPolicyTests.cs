@@ -76,6 +76,39 @@ public sealed class StaticPolicyTests
             errors.Select(error => error.Split(": ", 2)[0]));
     }
 
+    [Fact]
+    public void Second_retired_repository_name_fails_in_live_files_only()
+    {
+        using var tree = new StaticTree();
+        const string slug = RepositoryChecks.SecondFormerRepositoryName, old = "asckye/" + slug;
+        const string decision = "docs/standards/decisions/0039-repository-rename-never-reuse-old-name.md";
+        var files = new Dictionary<string, string>
+        {
+            ["CHANGELOG.md"] = $"[Releases](https://github.com/{old}/releases)\n## [Unreleased]\n{old}\n## [4.6.15] - 2026-12-29\n{old}\n"
+                + $"[Unreleased]: https://github.com/{old}\n[4.6.15]: https://github.com/{old}",
+            ["docs/archive/note.md"] = old, ["docs/releases/v4.6.15.md"] = old, ["manifest/history/record.json"] = old,
+            ["manifest/publication-v4.6.15.json"] = """{"release":"v4.6.15"}""",
+            [decision] = old, ["eng/release/baselines/approved-check-changes.json"] = old, ["docs/releases/v4.6.16.md"] = "git@github.com:" + old + ".git",
+            ["docs/new.md"] = "https://img.shields.io/github/stars/" + old.ToUpperInvariant(),
+            ["docs/current.md"] = "https://github.com/asckye/TIA_Portal_MCP_Workbench/releases",
+            ["src/Sbom.cs"] = slug + ":source", ["local.config"] = @"D:\Code\" + slug + @"\bin",
+            ["manifest/contracts/v4/baseline/21.json"] = old,
+            // Root-relative addresses, as in a release page and in code that builds one; the last three lines are real local paths.
+            ["page.html"] = $"<a href=\"/{old}/releases/download/v4.6.15/x.zip\">ZIP</a>\nconst string page = \"/{old}\";\n"
+                + $"<a href=/{old}/releases>\n\"/opt/{old}\"\n\"~/{old}/src\"\n\"/opt/src/{slug}\""
+        };
+        foreach (var (name, content) in files) tree.Write(name, content);
+        var errors = RepositoryChecks.RepositoryNameErrors(tree.Root, files.Keys);
+        Assert.Equal(new[] { "CHANGELOG.md:1", "CHANGELOG.md:3", "CHANGELOG.md:6", "docs/new.md:1", "docs/releases/v4.6.16.md:1",
+            "manifest/contracts/v4/baseline/21.json:1", "page.html:1", "page.html:2", "page.html:3" },
+            errors.Select(error => error.Split(": ", 2)[0]));
+        Assert.All(errors, error => Assert.EndsWith("(use asckye/TIA_Portal_MCP_Workbench)", error));
+
+        // The record of the second name does not become a place for the first one.
+        tree.Write(decision, "asckye/" + RepositoryChecks.FormerRepositoryName);
+        Assert.StartsWith(decision + ":1:", Assert.Single(RepositoryChecks.RepositoryNameErrors(tree.Root, [decision])));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData(" - 2026-11-31")]
