@@ -59,7 +59,8 @@ namespace TiaMcp.Adapters.Contracts
             const string scanned = " Scanned: the PLC's own program blocks, not blocks in software units or system blocks.";
             const string recognised = "the trace recognises only coils (=, S, R) and simple ':=' assignments";
             const string sources = "be set by HMI, an instruction's output, a write to the whole structure that contains the tag, "
-                + "an access by absolute address, the instance data of a call, an indirect/optimized access this parser does not resolve, or the name differs from the project symbol.";
+                + "an access by absolute address, the instance data of a call, an indirect/optimized access this parser does not resolve, "
+                + "or the name differs from the project symbol.";
             string matching = _blockScope.Length == 0 ? "" : $" matching blockScope '{_blockScope}'";
             string within = _blockScope.Length == 0 ? "" : $" within blockScope '{_blockScope}'";
             string notRead = $"{NotFullyRead} of {_codeBlocks} code block(s){matching} were not (fully) analysed";

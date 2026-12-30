@@ -5,7 +5,8 @@ using Xunit;
 public sealed class PlcCausalTraceCoverageTests
 {
     private const string Sources = "be set by HMI, an instruction's output, a write to the whole structure that contains the tag, "
-        + "an access by absolute address, the instance data of a call, an indirect/optimized access this parser does not resolve, or the name differs from the project symbol.";
+        + "an access by absolute address, the instance data of a call, an indirect/optimized access this parser does not resolve, "
+        + "or the name differs from the project symbol.";
     private const string Scanned = " Scanned: the PLC's own program blocks, not blocks in software units or system blocks.";
     private const string Recognised = "the trace recognises only coils (=, S, R) and simple ':=' assignments.";
     private const string Written = "'Motor' is written at 2 site(s). 3 distinct gating condition operand(s) found. "
