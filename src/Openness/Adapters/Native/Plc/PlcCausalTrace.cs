@@ -66,7 +66,10 @@ namespace TiaMcp.Adapters.Native.Plc
             var writeSites = new List<object?>();
             var readSites = new List<object?>();
             var allConditions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            int analyzedOk = 0;
+            // V14 SP1 also omits the program of an SCL network inside a LAD or FBD block.
+            bool sclSourceOmitted = PlcBlockXmlPolicy.Export(_session.ReleaseKey, "SCL").Content == "interface-only";
+            int exportIndex = 0;
+            var coverage = new PlcCausalTraceCoverage(blockScope, codeBlocks.Count, warnings);
 
             try
             {
@@ -76,7 +79,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     string blockPath = _session.GetBlockPath(block);
                     if (!block.IsConsistent) { warnings.Add($"Skipped inconsistent block '{blockName}' (compile first)."); continue; }
 
-                    string xmlPath = Path.Combine(tmpDir, blockName + ".xml");
+                    string xmlPath = Path.Combine(tmpDir, ++exportIndex + ".xml");
                     try { block.Export(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(xmlPath)), ExportOptions.None); }
                     catch (Exception ex) { warnings.Add($"Export failed for '{blockName}': {ex.Message}"); continue; }
 
@@ -84,8 +87,27 @@ namespace TiaMcp.Adapters.Native.Plc
                     try { doc = SafeXml.LoadDocument(xmlPath); }
                     catch (Exception ex) { warnings.Add($"Parse failed for '{blockName}': {ex.Message}"); continue; }
 
-                    PlcCausalTraceParser.AnalyzeBlock(doc, blockName, blockPath, normTag, tag, writeSites, readSites, allConditions);
-                    analyzedOk++;
+                    bool knowHowProtected, interfaceOnly;
+                    try
+                    {
+                        knowHowProtected = block.IsKnowHowProtected;
+                        interfaceOnly = PlcBlockXmlPolicy.Export(_session.ReleaseKey, block.ProgrammingLanguage.ToString(), knowHowProtected)
+                            .Content == "interface-only";
+                    }
+                    catch (Exception ex) when (!HmiReadPolicy.ConnectionUnavailable(ex))
+                    {
+                        coverage.NotAnalysed(blockName, "its protection or language could not be read: " + ex.Message);
+                        continue;
+                    }
+                    if (interfaceOnly)
+                    {
+                        coverage.InterfaceOnly(blockName, knowHowProtected);
+                        continue;
+                    }
+
+                    var read = PlcCausalTraceParser.AnalyzeBlock(doc, blockName, blockPath, normTag, tag, writeSites, readSites, allConditions,
+                        sclSourceOmitted);
+                    coverage.Analyzed(blockName, read.Networks, read.Unread);
                 }
             }
             finally
@@ -96,25 +118,14 @@ namespace TiaMcp.Adapters.Native.Plc
             data["writeSites"] = writeSites;
             data["readSites"] = readSites;
             data["gatingConditions"] = new List<object?>(allConditions.OrderBy(x => x).Select(x => x).ToArray());
-            data["analyzedBlockCount"] = analyzedOk;
+            data["analyzedBlockCount"] = coverage.AnalyzedBlocks;
+            data["traceComplete"] = coverage.Complete;
             if (warnings.Count > 0) data["warnings"] = warnings;
-
-            string summary;
-            if (codeBlocks.Count > 0 && analyzedOk == 0)
-            {
-                summary = $"INCONCLUSIVE: none of {codeBlocks.Count} code block(s) could be exported/parsed (see warnings); no trace was performed.";
-            }
-            else if (writeSites.Count == 0)
-                summary =
-                    $"No block writes '{tag}'. It may be set by HMI, an instruction's output, an indirect/optimized access this parser does not resolve, or the name differs from the project symbol.";
-            else
-                summary = $"'{tag}' is written at {writeSites.Count} site(s). {allConditions.Count} distinct gating condition operand(s) found. " +
-                          "Live-read those with GetPlcLiveValuesS7 to see which is currently driving the value.";
 
             return new PlcWatchReport
             {
                 Ok = true,
-                Message = summary,
+                Message = coverage.Summary(tag, writeSites.Count, readSites.Count, allConditions.Count),
                 Data = data,
                 Warnings = warnings.Count > 0 ? warnings.Select(w => w!.ToString()).ToArray() : null,
                 Meta = LegacyResponseMetadata.Basic(DateTime.Now, true)

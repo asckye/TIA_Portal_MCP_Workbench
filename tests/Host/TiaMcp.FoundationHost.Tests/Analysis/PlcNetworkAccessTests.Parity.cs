@@ -26,6 +26,38 @@ public sealed partial class PlcNetworkAccessTests
     }
 
     [Fact]
+    public void Causal_trace_reads_every_network_of_the_real_format_LAD_FBD_and_SCL_exports()
+    {
+        int empty = 0;
+        foreach (var (file, key) in ParitySources())
+        {
+            var document = XDocument.Load(file);
+            if (!document.Descendants().Any(e => e.Name.LocalName is "SW.Blocks.OB" or "SW.Blocks.FB" or "SW.Blocks.FC")) continue;
+            empty += document.Descendants().Count(e => e.Name.LocalName == "NetworkSource" && !e.HasElements);
+            foreach (bool sclSourceOmitted in new[] { false, true })
+            {
+                var read = PlcCausalTraceParser.AnalyzeBlock(document, key, key, "probe", "Probe", new List<object?>(), new List<object?>(),
+                    new HashSet<string>(), sclSourceOmitted);
+                Assert.True(read.Networks > 0, key);
+                Assert.True(read.Unread.Count == 0, key + ": " + string.Join(", ", read.Unread));
+            }
+        }
+        Assert.True(empty > 0, "The exports hold no empty network.");
+    }
+
+    [Theory]
+    [InlineData("LibraryContracts/FB_SclCaller.xml", "Done")]
+    [InlineData("LibraryContracts/FB_SclCaller.xml", "o")]
+    [InlineData("SimaticMl/21/OB_Cyclic.xml", "DB_S42_Data.Run")]
+    public void Causal_trace_lists_a_tag_used_only_as_an_SCL_call_parameter(string file, string tag)
+    {
+        var reads = new List<object?>();
+        PlcCausalTraceParser.AnalyzeBlock(XDocument.Load(Path.Combine(Root, Fixtures + file)), "Block", "Block",
+            PlcCausalTraceParser.NormalizeOperand(tag), tag, new List<object?>(), reads, new HashSet<string>());
+        Assert.NotEmpty(reads);
+    }
+
+    [Fact]
     public void Real_format_causal_trace_matches_the_original_parser_byte_for_byte()
     {
         string directory = Directory.CreateTempSubdirectory("causal-parity-").FullName;

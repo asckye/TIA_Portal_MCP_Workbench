@@ -14,6 +14,8 @@
 
 `GetPlcWatchTableCurrentValuesReadOnly` 获取的是 Openness 监控表条目定义，不能因为名称含 CurrentValues 就把它当作实时读值。
 
+`TraceTagCause` 只扫描 PLC 自己的程序块，不扫描软件单元中的块和系统块；给了 `blockScope` 时，结论只对匹配的块成立。`data.traceComplete` 为 `true` 表示这个范围内的代码块都已读完，但不证明没有写入点：MOVE、调用输出和 `+=` 的写入只列在 `readSites` 中，需要逐个核对；对包含该变量的整个结构的写入、按绝对地址的访问和由调用的背景数据写入的成员不会列出。为 `false` 时，原因写在 `warnings` 中，没有匹配的块时写在 `summary` 中；STL、GRAPH 程序段和受专有技术保护的块看不到程序。
+
 ## 第一次读取
 
 1. 确认目标 CPU 地址、型号以及允许使用的通信方式。

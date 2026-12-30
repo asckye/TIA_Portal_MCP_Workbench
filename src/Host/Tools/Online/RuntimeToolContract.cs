@@ -86,6 +86,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             if (node is JsonArray array) return array.Any(Incomplete);
             if (!(node is JsonObject obj)) return false;
             return Flag(obj, "dataComplete") == false || Flag(obj, "truncated") == true || Flag(obj, "fullObjectComplete") == false
+                || Flag(obj, "traceComplete") == false
                 || obj.Any(p => (p.Key == "unavailable" || p.Key == "unresolved" || p.Key == "failures") && p.Value is JsonArray a && a.Count > 0)
                 || obj.Any(p => (p.Key == "error" || p.Key.EndsWith("Error", StringComparison.Ordinal)) && p.Value != null || Incomplete(p.Value));
         }

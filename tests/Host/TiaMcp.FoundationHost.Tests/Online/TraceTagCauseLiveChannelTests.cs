@@ -11,6 +11,7 @@ using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using TiaMcp.Logic.Runtime;
 using TiaMcp.OnlineChannels.Runtime;
 using TiaMcp.McpSdk;
+using TiaMcp.Adapters.Contracts;
 
 public sealed class TraceTagCauseLiveChannelTests
 {
@@ -28,6 +29,8 @@ public sealed class TraceTagCauseLiveChannelTests
         internal readonly Services.PlcOrganisationPortService Service;
         internal readonly List<string> Operations = new();
         internal readonly List<string[]> Reads = new();
+        internal string Summary = "Traced.";
+        internal bool? Complete;
         internal Func<string[], Host.ResponseJsonReport> Reply = names => Items(names.Select(name =>
             new JsonObject { ["name"] = name, ["type"] = "Bool", ["value"] = true }).ToArray());
         internal TraceFixture(params string[] operands)
@@ -38,9 +41,11 @@ public sealed class TraceTagCauseLiveChannelTests
                 string op = (string)request["Operation"]!;
                 Operations.Add(op);
                 if (op == "TraceTagCause")
-                    return new JsonObject { ["Report"] = new JsonObject {
-                        ["Ok"] = true, ["Message"] = "Traced.", ["Data"] = new JsonObject { ["gatingConditions"] = JsonSerializer.SerializeToNode(operands) }
-                    } };
+                {
+                    var data = new JsonObject { ["gatingConditions"] = JsonSerializer.SerializeToNode(operands) };
+                    if (Complete.HasValue) data["traceComplete"] = Complete;
+                    return new JsonObject { ["Report"] = new JsonObject { ["Ok"] = true, ["Message"] = Summary, ["Data"] = data } };
+                }
                 Assert.Equal(Tool, op);
                 Assert.Equal("tagMap", (string?)request["Action"]);
                 return new JsonObject { ["TagAddresses"] = new JsonObject {
@@ -139,6 +144,53 @@ public sealed class TraceTagCauseLiveChannelTests
         Assert.False((bool?)rows[3]!["resolved"]);
         Assert.Equal(LocalHint, (string?)rows[3]!["hint"]);
         Assert.Equal("Traced. Live-read 3/4 gating condition(s) from PLCSIM Advanced instance 'MCP_SIM' (1 unresolved).", (string?)data["summary"]);
+    }
+
+    [Theory]
+    [InlineData("s7", 0, " Live-read 1/1 gating condition(s) over S7 (0 unresolved).")]
+    [InlineData("s7", 1, " Live-read 1/1 gating condition(s) over S7 (0 unresolved).")]
+    [InlineData("plcsimAdvanced", 0, " Live-read 1/1 gating condition(s) from PLCSIM Advanced instance 'MCP_SIM' (0 unresolved).")]
+    [InlineData("plcsimAdvanced", 1, " Live-read 1/1 gating condition(s) from PLCSIM Advanced instance 'MCP_SIM' (0 unresolved).")]
+    public void Both_channels_keep_the_note_that_the_trace_is_incomplete(string channel, int writeSites, string liveRead)
+    {
+        using var release = Host.HardwareContract.UseRelease("21");
+        var coverage = new PlcCausalTraceCoverage("", 2, new List<object?>());
+        coverage.Analyzed("FB_Stl", 1, new[] { "STL" });
+        var fixture = new TraceFixture("Start") { Summary = coverage.Summary("Ready", writeSites, 0, 1) };
+        fixture.Service.LiveRead = (_, _, _, _, _) =>
+            new S7ReadResult { Ok = true, Items = { new S7ReadItem { Spec = "M0.0", Type = "BOOL", Value = true } } };
+        bool s7 = channel == "s7";
+        var body = new Host.PlcCausalTraceTools(fixture.Service).TraceTagCauseLiveV4("PLC_1", "Ready", s7 ? "192.0.2.10" : "",
+            channel: channel, instanceName: s7 ? "" : Instance).Structured()!;
+        string summary = (string)body["data"]!["summary"]!;
+        Assert.DoesNotContain("No block writes", summary, StringComparison.Ordinal);
+        Assert.Contains("2 of 2 code block(s) were not (fully) analysed", summary, StringComparison.Ordinal);
+        Assert.EndsWith("." + liveRead, summary, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("", false, "partial")]
+    [InlineData("", true, "complete")]
+    [InlineData("s7", false, "partial")]
+    [InlineData("s7", true, "complete")]
+    [InlineData("plcsimAdvanced", false, "partial")]
+    [InlineData("plcsimAdvanced", true, "complete")]
+    public void An_incomplete_trace_is_reported_as_partial_and_still_succeeds(string channel, bool complete, string completeness)
+    {
+        using var release = Host.HardwareContract.UseRelease("21");
+        var fixture = new TraceFixture("Start") { Complete = complete };
+        fixture.Service.LiveRead = (_, _, _, _, _) =>
+            new S7ReadResult { Ok = true, Items = { new S7ReadItem { Spec = "M0.0", Type = "BOOL", Value = true } } };
+        bool s7 = channel == "s7";
+        var tools = new Host.PlcCausalTraceTools(fixture.Service);
+        var body = (channel.Length == 0 ? tools.TraceTagCauseV4("PLC_1", "Ready") : tools.TraceTagCauseLiveV4("PLC_1", "Ready", s7 ? "192.0.2.10" : "",
+            channel: channel, instanceName: s7 ? "" : Instance)).Structured()!;
+        Assert.True((bool?)body["ok"]);
+        Assert.Null(body["error"]);
+        Assert.Equal(complete, (bool?)body["data"]!["traceComplete"]);
+        Assert.Equal("succeeded", (string?)body["meta"]!["outcome"]);
+        Assert.Equal(completeness, (string?)body["meta"]!["completeness"]);
+        Assert.Equal(!complete, body["meta"]!["warnings"]!.AsArray().Any(warning => (string?)warning!["code"] == "INCOMPLETE_DATA"));
     }
 
     [Fact]

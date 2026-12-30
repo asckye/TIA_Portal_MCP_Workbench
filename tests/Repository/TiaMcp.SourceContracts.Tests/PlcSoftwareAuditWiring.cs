@@ -212,4 +212,18 @@ public sealed class PlcSoftwareAuditWiring
             Assert.Contains("evidence[\"recoveryOnlyCopy\"] = true", policy, StringComparison.Ordinal);
         }
     }
+
+    [Fact]
+    public void The_causal_trace_counts_a_block_as_analysed_only_after_the_interface_only_check()
+    {
+        var body = Member(Read("src/Openness/Adapters/Native/Plc/PlcCausalTrace.cs"), "public PlcWatchReport TraceTagCause(");
+        int previous = 0;
+        foreach (string step in new[] { "!block.IsConsistent", "++exportIndex", "block.Export(", "block.IsKnowHowProtected",
+            "PlcBlockXmlPolicy.Export(_session.ReleaseKey, ", "when (!HmiReadPolicy.ConnectionUnavailable(ex))",
+            "coverage.NotAnalysed(", "coverage.InterfaceOnly(",
+            "PlcCausalTraceParser.AnalyzeBlock(", "coverage.Analyzed(", "[\"traceComplete\"] = coverage.Complete",
+            "Message = coverage.Summary(" })
+            previous = Find(body, step, previous) + step.Length;
+        Assert.DoesNotContain("No block writes", body, StringComparison.Ordinal);
+    }
 }

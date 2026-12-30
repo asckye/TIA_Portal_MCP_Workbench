@@ -34,16 +34,25 @@ namespace TiaMcp.Adapters.Contracts
             };
         }
 
-        public static void AnalyzeBlock(XDocument doc, string blockName, string blockPath, string normTag, string displayTag,
-            List<object?> writeSites, List<object?> readSites, HashSet<string> allConditions)
+        // Networks counts the networks whose source was exported. Unread names each network the parser cannot read: one in
+        // another language (STL, GRAPH), or one without a source. V14 SP1 also exports an SCL network without its program.
+        public static (int Networks, IReadOnlyList<string> Unread) AnalyzeBlock(XDocument doc, string blockName, string blockPath,
+            string normTag, string displayTag, List<object?> writeSites, List<object?> readSites, HashSet<string> allConditions, bool sclSourceOmitted = false)
         {
             var compileUnits = doc.Descendants().Where(e => e.Name.LocalName == "SW.Blocks.CompileUnit").ToList();
-            int netIndex = 0;
+            var unread = new List<string>();
+            int netIndex = 0, networks = 0;
             foreach (var cu in compileUnits)
             {
                 netIndex++;
                 var src = cu.Descendants().FirstOrDefault(e => e.Name.LocalName == "NetworkSource");
-                if (src == null) continue;
+                if (src != null) networks++;
+                if (src == null || !HasProgram(src))
+                {
+                    PlcNetworkAccess.Read(cu, out string declared, out _);
+                    if (src == null || sclSourceOmitted && declared == "SCL") unread.Add(declared + " without source");
+                    continue;
+                }
                 string title = cu.Descendants().FirstOrDefault(e => e.Name.LocalName == "Title")?
                     .Descendants().FirstOrDefault(e => e.Name.LocalName == "Text")?.Value ?? "";
 
@@ -54,8 +63,21 @@ namespace TiaMcp.Adapters.Contracts
                     AnalyzeStructuredText(st, blockName, blockPath, netIndex, title, normTag, displayTag, writeSites, readSites, allConditions);
                 else if (flg != null)
                     AnalyzeFlgNet(flg, blockName, blockPath, netIndex, title, normTag, displayTag, writeSites, readSites, allConditions);
+                else
+                {
+                    PlcNetworkAccess.Read(cu, out string language, out _);
+                    unread.Add(language);
+                }
             }
+            return (networks, unread);
         }
+
+        // An empty network has an empty source. An STL list with blank and comment lines only holds no program either.
+        private static bool HasProgram(XElement source) => source.Elements().Any(e => e.Name.LocalName switch {
+            "StructuredText" or "FlgNet" => e.HasElements,
+            "StatementList" => e.Descendants().Any(t => t.Name.LocalName == "StlToken" && (string?)t.Attribute("Text") is not ("EMPTY_LINE" or "COMMENT")),
+            _ => true
+        });
 
         // ── StructuredText ───────────────────────────────────────────────────────
         private static void AnalyzeStructuredText(XElement st, string blockName, string blockPath, int netIndex, string title,
@@ -65,7 +87,7 @@ namespace TiaMcp.Adapters.Contracts
             var allOperandsInNet = statements.SelectMany(statement => statement)
                 .Where(t => t.Name.LocalName == "Access").Select(t => PlcNetworkAccess.ResolveOperand(t, out bool lit) is string op && !lit ? op : "")
                 .Where(op => op.Length > 0).ToList();
-            bool netReferencesTag = allOperandsInNet.Any(o => OperandMatches(o, normTag));
+            bool netReferencesTag = ReferencesTag(st, normTag);
 
             foreach (var statement in statements)
                 HandleStatement(statement, blockName, blockPath, netIndex, title, normTag, allOperandsInNet, writeSites, allConditions);
@@ -169,7 +191,7 @@ namespace TiaMcp.Adapters.Contracts
                 });
             }
 
-            if (!wroteTagHere && allOperands.Any(o => OperandMatches(o, normTag)))
+            if (!wroteTagHere && ReferencesTag(parts, normTag))
                 AddReadSite(readSites, blockName, blockPath, netIndex, title, "LAD");
         }
 
@@ -186,6 +208,10 @@ namespace TiaMcp.Adapters.Contracts
                 if (ch != '"' && ch != '#' && !char.IsWhiteSpace(ch)) sb.Append(char.ToLowerInvariant(ch));
             return sb.ToString();
         }
+
+        // Includes the operands nested in call parameters, instruction parameters and array indexes.
+        private static bool ReferencesTag(XElement network, string normTag) => network.Descendants().Any(e => e.Name.LocalName == "Access"
+            && PlcNetworkAccess.ResolveOperand(e, out bool literal) is string operand && !literal && OperandMatches(operand, normTag));
 
         private static bool OperandMatches(string operand, string normTag)
         {
