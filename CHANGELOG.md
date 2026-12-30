@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## [4.6.15] - 2026-12-29
+
+[版本说明](docs/releases/v4.6.15.md) · [Release notes](docs/releases/v4.6.15.md#english).
+
+### Fixed
+
+- `TraceTagCause` and `TraceTagCauseLive` no longer say that no block writes a tag when the scan was incomplete or a kind of write was not recognised. With blocks that were skipped, failed to export, are protected or were exported without their program, or with STL or GRAPH networks, the result is inconclusive, `warnings` lists those blocks and `meta.completeness` is `partial`. When networks use the tag but no write was recognised, the result points to `readSites`, because writes by MOVE, call outputs and `+=` are listed only there. The result names the scanned scope: the PLC's own program blocks, limited by `blockScope`, not blocks in software units or system blocks.
+- `TraceTagCause` 和 `TraceTagCauseLive` 没有查全，或没有认出写入方式时，不再说“没有块写入该变量”。有块被跳过、导出失败、受专有技术保护或导出中没有程序，或者含有 STL、GRAPH 程序段时，结果写明没有定论，`warnings` 列出这些块，`meta.completeness` 为 `partial`。有程序段使用该变量但没有认出写入时，结果提示核对 `readSites`，因为 MOVE、调用输出和 `+=` 的写入只列在那里。结果写明扫描范围：PLC 自己的程序块（受 `blockScope` 限制），不含软件单元中的块和系统块。
+- `TraceTagCause` lists a tag in `readSites` when it is used only as a parameter of an SCL call or instruction, or only in an array index. Before, such a tag appeared in neither list.
+- 只作为 SCL 调用或指令的参数，或只在数组下标中使用的变量，现在会列在 `TraceTagCause` 的 `readSites` 中；以前两个列表中都没有。
+- `TraceTagCause`: an error while reading one block no longer ends the trace, unless the connection or project is lost. The new field `traceComplete` says whether every code block in the scope was read, and blocks whose program could not be read no longer count in `analyzedBlockCount`.
+- `TraceTagCause`：读取单个块出错时不再中断整个追踪，连接或工程失效时除外。新增字段 `traceComplete`，表示范围内的代码块是否都已读完；没有读到程序的块不再计入 `analyzedBlockCount`。
+
 ## [4.6.14] - 2026-12-29
 
 [版本说明](docs/releases/v4.6.14.md) · [Release notes](docs/releases/v4.6.14.md#english).
