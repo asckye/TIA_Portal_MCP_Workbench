@@ -49084,6 +49084,28 @@
           "identifier": "TiaOpenness.Gui.Tests.ProblemReportTests/Issue_address_holds_only_the_version_release_tool_and_error_code( )/start:2dc6a2dc6772076bfdc090fea700f3a1ed30c9909eff4492584eaa825e5a515c-\u003Ea00ef23a4a9f3e863c6b9dccbd8f516d460a2fb095caae4c3bb6e5ca60cfd498"
         }
       ]
+    },
+    {
+      "task": "4.6.16",
+      "maintainerDate": "2026-12-30",
+      "reason": "Maintainer approved in chat on 2026-12-30: the default repository of CheckProductUpdate is asckye/TIA_Portal_MCP_Workbench, so its length and hash change in the three tools/list samples; no other tool changes",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v17.txt",
+          "kind": "fixture-changed",
+          "identifier": "baa12accf1ffad5cb7927b287cd5cbbe78e7e67ddce32f8b29ed29d30b8f204e-\u003E9d480ddcc83b18df87ca05fc90537530ae487ba10a75b5f461543efd6be43ffd"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v20.txt",
+          "kind": "fixture-changed",
+          "identifier": "6ad67d4a1a2aed9ce2ab4ad6fbc6948abe829ca5b0514783311ce3dfdd85a3a2-\u003Eb6e5ad00d8b85d5fd2bfcf240c11c471076702a874d459318a2610a44367ddef"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v21.txt",
+          "kind": "fixture-changed",
+          "identifier": "da03b1d43c376c5c36f31f83b9df10d4b284e5a163d34b293121c14366ddc9b5-\u003E226647eb2e12594f7842e587dde61796e13cf4396fa8ddf571f13243ce73ddbb"
+        }
+      ]
     }
   ]
 }
