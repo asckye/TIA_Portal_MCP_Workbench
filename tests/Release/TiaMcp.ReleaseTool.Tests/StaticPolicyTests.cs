@@ -91,7 +91,7 @@ public sealed class StaticPolicyTests
             [decision] = old, ["eng/release/baselines/approved-check-changes.json"] = old, ["docs/releases/v4.6.16.md"] = "git@github.com:" + old + ".git",
             ["docs/new.md"] = "https://img.shields.io/github/stars/" + old.ToUpperInvariant(),
             ["docs/current.md"] = "https://github.com/asckye/TIA_Portal_MCP_Workbench/releases",
-            ["src/Sbom.cs"] = slug + ":source", ["local.config"] = @"D:\Code\" + slug + @"\bin",
+            ["src/Sbom.cs"] = slug + ":source", ["local.config"] = @"D:\Code\" + slug + @"\src",
             ["manifest/contracts/v4/baseline/21.json"] = old,
             // Root-relative addresses, as in a release page and in code that builds one; the last three lines are real local paths.
             ["page.html"] = $"<a href=\"/{old}/releases/download/v4.6.15/x.zip\">ZIP</a>\nconst string page = \"/{old}\";\n"
